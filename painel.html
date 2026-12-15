@@ -1522,6 +1522,7 @@ $("#btn-notif2").addEventListener("click", () => inscrever(true));
 $("#btn-notif-teste").addEventListener("click", testarNotif);
 $("#btn-notif-teste2").addEventListener("click", testarNotif);
 async function testarNotif() {
+  if (!temNotif) { confirmar({ titulo: "Notificações indisponíveis", texto: "Este navegador não aceita notificações. No iPhone, instale o painel na tela inicial e teste por lá.", ok: "Entendi", perigo: false }); return; }
   if (Notification.permission !== "granted") { await inscrever(true); if (Notification.permission !== "granted") return; }
   mostrar("Jardim da Alice", "🔔 Teste: é assim que o aviso de confirmação aparece.", "teste");
   setDoc(doc(db, "config", "notifTeste"), { em: serverTimestamp() }).catch(() => {});
