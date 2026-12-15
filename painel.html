@@ -309,6 +309,7 @@ td.acs{white-space:nowrap;text-align:right}
           <div class="acoes">
             <a class="btn" href="./" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Ver convite</a>
             <button class="btn sec" id="btn-enviar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>Enviar convite</button>
+            <button class="btn borda" id="btn-notif-teste2">🔔 Testar notificação</button>
             <button class="btn borda" id="btn-copiar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Copiar link</button>
           </div>
           <p style="margin:14px 0 0;color:var(--txt2);font-size:13px" id="aguardando-txt"></p>
@@ -473,7 +474,8 @@ td.acs{white-space:nowrap;text-align:right}
           <p style="margin:0 0 12px;color:var(--txt2);font-size:14px;line-height:1.5">Receba um aviso no celular sempre que alguém responder ao convite. Ative em cada aparelho (o seu e o da sua prima).</p>
           <p style="margin:0 0 12px;font-weight:800" id="notif-status"></p>
           <button class="btn" id="btn-notif">Ativar notificações</button>
-          <button class="btn sec" id="btn-notif-teste" style="margin-left:6px">Testar aviso</button>
+          <button class="btn sec" id="btn-notif-teste" style="margin-left:6px">🔔 Testar notificação</button>
+          <p style="margin:12px 0 0;color:var(--txt2);font-size:13px;line-height:1.5">O teste manda um aviso na hora e, em até 5 minutos, outro pelo robô, que chega mesmo com o app fechado. Para conferir o segundo, feche o app depois de tocar.</p>
         </div>
         <div class="card">
           <h3>Mensagem de envio</h3>
@@ -1491,7 +1493,7 @@ function pintarNotif() {
   else t = "Desligadas neste aparelho.";
   st.textContent = t;
   $("#btn-notif").classList.toggle("hide", ok || !temNotif || Notification.permission === "denied");
-  $("#btn-notif-teste").classList.toggle("hide", !ok);
+  $("#btn-notif-teste").classList.toggle("hide", !temNotif);
   $("#box-notif").classList.toggle("hide", ok || !temNotif || Notification.permission === "denied" || (ios && !standalone));
 }
 async function inscrever(pedir) {
@@ -1517,7 +1519,14 @@ async function inscrever(pedir) {
 }
 $("#btn-notif").addEventListener("click", () => inscrever(true));
 $("#btn-notif2").addEventListener("click", () => inscrever(true));
-$("#btn-notif-teste").addEventListener("click", () => { mostrar("Jardim da Alice", "🌸 Teste: é assim que o aviso de confirmação aparece.", "teste"); aviso("Aviso de teste enviado"); });
+$("#btn-notif-teste").addEventListener("click", testarNotif);
+$("#btn-notif-teste2").addEventListener("click", testarNotif);
+async function testarNotif() {
+  if (Notification.permission !== "granted") { await inscrever(true); if (Notification.permission !== "granted") return; }
+  mostrar("Jardim da Alice", "🔔 Teste: é assim que o aviso de confirmação aparece.", "teste");
+  setDoc(doc(db, "config", "notifTeste"), { em: serverTimestamp() }).catch(() => {});
+  confirmar({ titulo: "Notificação de teste enviada 🔔", texto: "Uma chega agora. Em até 5 minutos chega outra pelo robô, que funciona mesmo com o app fechado: feche o app para conferir.", ok: "Entendi", perigo: false });
+}
 pintarNotif();
 
 document.addEventListener("keydown", e => { if (e.key === "Escape") $$(".modal-fundo:not(.hide)").forEach(m => { if (m.id !== "m-corte") m.classList.add("hide"); }); });

@@ -20,7 +20,20 @@ webpush.setVapidDetails('https://jardimdaalice.github.io/', keys.publicKey, keys
 
 const estRef = db.collection('sistema').doc('notif');
 const est = (await estRef.get()).data();
-if (!est || !est.ultimo) { await estRef.set({ ultimo: admin.firestore.Timestamp.now() }); console.log('Primeira execução: avisos a partir de agora.'); process.exit(0); }
+
+// Notificação de teste pedida pelo painel (botão "Testar notificação")
+const teste = (await db.collection('config').doc('notifTeste').get()).data();
+if (teste && teste.em && (!est || !est.teste || teste.em.toMillis() > est.teste.toMillis())) {
+  const subsT = (await db.collection('pushSubs').get()).docs.map(d => { try { return { ref: d.ref, sub: JSON.parse(d.data().sub) }; } catch (e) { return null; } }).filter(t => t && t.sub && t.sub.endpoint);
+  let ok = 0;
+  for (const t of subsT) {
+    try { await webpush.sendNotification(t.sub, JSON.stringify({ title: 'Jardim da Alice', body: '🔔 Teste do robô: os avisos com o app fechado estão funcionando!', tag: 'teste-robo', url: 'painel.html#config' }), { TTL: 3600 }); ok++; }
+    catch (e) { if (e.statusCode === 404 || e.statusCode === 410) await t.ref.delete(); }
+  }
+  await estRef.set({ teste: teste.em }, { merge: true });
+  console.log('Teste enviado para', ok, 'aparelho(s).');
+}
+if (!est || !est.ultimo) { await estRef.set({ ultimo: admin.firestore.Timestamp.now() }, { merge: true }); console.log('Primeira execução: avisos a partir de agora.'); process.exit(0); }
 
 const snap = await db.collection('rsvps').where('criadoEm', '>', est.ultimo).where('criadoEm', '<=', admin.firestore.Timestamp.now()).orderBy('criadoEm').get();
 if (snap.empty) { console.log('Nenhuma resposta nova.'); process.exit(0); }
@@ -56,5 +69,5 @@ for (const t of subs) {
     }
   }
 }
-await estRef.set({ ultimo });
+await estRef.set({ ultimo }, { merge: true });
 console.log(`Respostas novas: ${novos.length}. Avisos enviados: ${enviados}. Aparelhos: ${subs.length}.`);
