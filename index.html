@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#FCE9EF">
+<title>Jardim Encantado da Alice 🌸</title>
+<meta name="description" content="Você foi convidado(a) para o 1º aninho da Alice! Toque para abrir o convite.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Jardim Encantado da Alice 🌸">
+<meta property="og:description" content="Você foi convidado(a) para o 1º aninho da Alice! Toque para abrir o convite.">
+<meta property="og:image" content="https://jaaacked-07.github.io/jardim-da-alice/og-convite.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://jaaacked-07.github.io/jardim-da-alice/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="icone-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Parisienne&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,700&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+html,body{margin:0;background:#FFF6F8;-webkit-text-size-adjust:100%}
+body{overscroll-behavior-y:none}
+*{-webkit-tap-highlight-color:transparent}
+.oculto{display:none!important}
+button{font-family:inherit}
+:focus-visible{outline:3px solid #C9B3EA;outline-offset:2px}
+
+/* ===== portal ===== */
+#portal{position:fixed;inset:0;z-index:10;background:#FFF6F8;transition:opacity 1.1s ease,visibility 1.1s}
+#portal.saindo{opacity:0;visibility:hidden}
+#moldura{position:absolute;left:50%;top:50%;width:390px;height:844px;translate:-50% -50%;transform-origin:center}
+#janela{perspective:900px}
+#foto{scale:1.12;transition:scale 2.6s cubic-bezier(.2,.7,.2,1) .3s}
+.aberto #foto{scale:1}
+.porta{position:absolute;top:0;bottom:0;width:50%;z-index:2;transition:transform 2.2s cubic-bezier(.55,.05,.25,1);backface-visibility:hidden;
+ background:linear-gradient(180deg,#FBE3EB 0%,#F6D3E0 55%,#EEDCF7 100%);box-shadow:inset 0 0 0 3px #D9B46A,inset 0 0 0 7px #FFF6F8,inset 0 0 0 8px #E7CDA0}
+.porta.esq{left:0;transform-origin:0 50%;border-radius:139px 0 0 0}
+.porta.dir{right:0;transform-origin:100% 50%;border-radius:0 139px 0 0}
+.porta svg{position:absolute;left:0;top:0}
+.aberto .porta.esq{transform:rotateY(-110deg)}
+.aberto .porta.dir{transform:rotateY(110deg)}
+.luz{position:absolute;inset:0;z-index:3;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(255,247,220,.95),rgba(255,247,220,0) 65%);opacity:0}
+.aberto .luz{animation:luz 2.4s ease-out .5s}
+@keyframes luz{0%{opacity:0}35%{opacity:1}100%{opacity:0}}
+.titulo{animation:sobe 1.4s cubic-bezier(.2,.7,.2,1) both .2s}
+.frase{animation:sobe 1.4s cubic-bezier(.2,.7,.2,1) both .7s}
+@keyframes sobe{from{opacity:0;translate:0 18px}to{opacity:1;translate:0 0}}
+#abrir{animation:pulsa 2.2s ease-in-out infinite 2s;transition:opacity .4s}
+@keyframes pulsa{0%,100%{scale:1}50%{scale:1.04}}
+
+/* ===== animações comuns ===== */
+.ramo{transform-origin:50% 100%;animation:balanca 4.5s ease-in-out infinite}
+.ramo:nth-of-type(2n){animation-duration:5.2s;animation-delay:-1.5s}
+@keyframes balanca{0%,100%{rotate:-3deg}50%{rotate:3deg}}
+.borb{animation:flutua 7s ease-in-out infinite,bate .32s ease-in-out infinite alternate}
+.borb:nth-of-type(2n){animation-duration:8.5s,.28s;animation-delay:-2s,0s}
+@keyframes flutua{0%,100%{translate:0 0}25%{translate:10px -14px}50%{translate:-6px -24px}75%{translate:-12px -8px}}
+@keyframes bate{from{scale:1 1}to{scale:.35 1}}
+.brilho{animation:pisca 2.4s ease-in-out infinite}
+.brilho:nth-of-type(3n){animation-delay:-.8s}.brilho:nth-of-type(3n+1){animation-delay:-1.6s}
+@keyframes pisca{0%,100%{opacity:.25}50%{opacity:1}}
+.petala{position:fixed;top:-30px;z-index:30;pointer-events:none;animation:cai linear forwards}
+@keyframes cai{0%{translate:0 0;rotate:0deg;opacity:0}8%{opacity:.95}50%{translate:var(--dx) 52vh}100%{translate:calc(var(--dx) * -0.4) 105vh;rotate:var(--r);opacity:.85}}
+.voo{position:fixed;z-index:31;pointer-events:none;width:34px;height:27px;animation:voa 3.4s cubic-bezier(.3,.6,.3,1) forwards}
+.voo svg{width:100%;height:100%;animation:bate .22s ease-in-out infinite alternate}
+@keyframes voa{0%{translate:0 0;opacity:0;scale:.3}12%{opacity:1;scale:1}100%{translate:var(--vx) var(--vy);opacity:0;scale:.8}}
+
+/* ===== página ===== */
+#pagina{min-height:100vh;display:flex;justify-content:center;background:#FFF6F8}
+#pagina-zoom{width:390px}
+.revela,#pg>section,#pg>p{transition:opacity 1s ease,translate 1s cubic-bezier(.2,.7,.2,1)}
+.esconde{opacity:0;translate:0 26px}
+#galeria img{transition:scale .5s}
+.galeria::-webkit-scrollbar{display:none}
+#recados-lista:empty{display:none}
+
+/* ===== botão de som ===== */
+#som{position:fixed;top:calc(12px + env(safe-area-inset-top));right:12px;z-index:40;width:46px;height:46px;border-radius:50%;border:0;background:#FFFFFF;box-shadow:0 4px 14px rgba(94,59,90,.18);display:flex;align-items:center;justify-content:center;cursor:pointer}
+#som svg{width:21px;height:21px}
+#som.on{background:#C25C82}
+#som.on path{stroke:#fff}#som.on circle{fill:#fff}
+#som.on::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:2px solid #F4A7B9;animation:onda 1.8s ease-out infinite}
+@keyframes onda{from{opacity:.9;scale:1}to{opacity:0;scale:1.35}}
+
+/* ===== janela de confirmação ===== */
+#modal{position:fixed;inset:0;z-index:50;background:rgba(94,59,90,.45);display:flex;align-items:flex-end;justify-content:center;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+#modal.on{opacity:1;visibility:visible}
+.folha{position:relative;width:100%;max-width:440px;max-height:92vh;overflow:auto;background:#FFF6F8;border-radius:28px 28px 0 0;padding:30px 24px calc(28px + env(safe-area-inset-bottom));box-sizing:border-box;font-family:'Nunito',sans-serif;color:#5E3B5A;translate:0 40px;transition:translate .35s cubic-bezier(.2,.7,.2,1)}
+#modal.on .folha{translate:0 0}
+@media (min-width:600px){#modal{align-items:center}.folha{border-radius:28px}}
+.folha h3{margin:0 0 6px;font-family:'Cormorant Garamond',serif;font-weight:700;font-size:28px;text-align:center}
+.folha .sub{text-align:center;color:#7A5A77;margin:0 0 20px;font-size:15px}
+.folha label{display:block;font-weight:700;font-size:13px;margin:0 0 6px}
+.folha input,.folha textarea{width:100%;box-sizing:border-box;min-height:50px;border-radius:16px;border:1.5px solid #F4C3D1;padding:12px 16px;font:inherit;font-size:16px;background:#fff;color:#5E3B5A;outline:none;margin-bottom:16px}
+.folha textarea{min-height:90px;resize:none}
+.folha input:focus,.folha textarea:focus{border-color:#E58FA8;box-shadow:0 0 0 3px #FCE9EF}
+.folha .bt{width:100%;height:54px;border-radius:27px;border:0;background:#C25C82;color:#fff;font-weight:800;font-size:16px;cursor:pointer}
+.folha .bt.lil{background:#7B5BA6}
+.folha .bt.leve{background:#fff;color:#7B5BA6;border:2px solid #C9B3EA;margin-top:10px}
+.folha .bt:disabled{opacity:.6}
+.fechar{position:absolute;right:14px;top:14px;width:44px;height:44px;border-radius:50%;border:0;background:#FCE9EF;color:#C25C82;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.fechar svg{width:18px;height:18px}
+.contador{display:flex;align-items:center;justify-content:center;gap:18px;margin:2px 0 18px}
+.contador button{width:48px;height:48px;border-radius:50%;border:2px solid #C9B3EA;background:#fff;color:#7B5BA6;font-size:24px;font-weight:800;cursor:pointer;line-height:1}
+.contador output{font-family:'Cormorant Garamond',serif;font-size:40px;font-weight:700;color:#C25C82;min-width:40px;text-align:center}
+.erro{color:#B4434F;font-size:13px;font-weight:700;margin:-8px 0 14px;min-height:0}
+.obrigado{text-align:center;padding:10px 0}
+.obrigado .script{font-family:'Parisienne',cursive;font-size:58px;color:#C25C82;line-height:1.1}
+.obrigado p{font-size:16px;line-height:1.6;margin:10px 0 22px}
+@media (prefers-reduced-motion:reduce){.ramo,.borb,.brilho,#abrir,.petala{animation:none!important}.esconde{opacity:1;translate:none}}
+</style>
+</head>
+<body>
+<button id="som" aria-label="Ligar música" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12" fill="none" stroke="#7B5BA6" stroke-width="1.8"/><circle cx="7" cy="18" r="2.5" fill="#7B5BA6"/><circle cx="17" cy="16" r="2.5" fill="#7B5BA6"/></svg></button>
+
+<div id="portal">
+<div id="moldura">
+<div id="palco" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #FFF6F8; font-family: 'Nunito', sans-serif; color: #5E3B5A">
+  <div style="position: absolute; left: -80px; top: 380px; width: 300px; height: 300px; border-radius: 50%; background: #F9D3DE; opacity: 0.55; filter: blur(30px)"></div>
+  <div style="position: absolute; right: -90px; top: 120px; width: 280px; height: 280px; border-radius: 50%; background: #E3D4F4; opacity: 0.6; filter: blur(30px)"></div>
+  <div style="position: absolute; left: 60px; bottom: -60px; width: 280px; height: 200px; border-radius: 50%; background: #FBE0D3; opacity: 0.6; filter: blur(30px)"></div>
+  <svg aria-hidden="true" width="0" height="0" style="position: absolute"><defs>
+    <g id="mp-fp"><g fill="#F4A7B9"><ellipse cy="-7" rx="5" ry="8"></ellipse><ellipse cy="-7" rx="5" ry="8" transform="rotate(72)"></ellipse><ellipse cy="-7" rx="5" ry="8" transform="rotate(144)"></ellipse><ellipse cy="-7" rx="5" ry="8" transform="rotate(216)"></ellipse><ellipse cy="-7" rx="5" ry="8" transform="rotate(288)"></ellipse></g><g fill="#FBD3DE"><ellipse cy="-5" rx="2" ry="4"></ellipse><ellipse cy="-5" rx="2" ry="4" transform="rotate(72)"></ellipse><ellipse cy="-5" rx="2" ry="4" transform="rotate(144)"></ellipse><ellipse cy="-5" rx="2" ry="4" transform="rotate(216)"></ellipse><ellipse cy="-5" rx="2" ry="4" transform="rotate(288)"></ellipse></g><circle r="3.2" fill="#D9B46A"></circle></g>
+    <g id="mp-fl"><g fill="#C9B3EA"><ellipse cy="-7" rx="5" ry="8"></ellipse><ellipse cy="-7" rx="5" ry="8" transform="rotate(72)"></ellipse><ellipse cy="-7" rx="5" ry="8" transform="rotate(144)"></ellipse><ellipse cy="-7" rx="5" ry="8" transform="rotate(216)"></ellipse><ellipse cy="-7" rx="5" ry="8" transform="rotate(288)"></ellipse></g><circle r="3.2" fill="#9C7CCB"></circle></g>
+    <g id="mp-fc"><g fill="#F5B49B"><ellipse cy="-6" rx="4.5" ry="7"></ellipse><ellipse cy="-6" rx="4.5" ry="7" transform="rotate(72)"></ellipse><ellipse cy="-6" rx="4.5" ry="7" transform="rotate(144)"></ellipse><ellipse cy="-6" rx="4.5" ry="7" transform="rotate(216)"></ellipse><ellipse cy="-6" rx="4.5" ry="7" transform="rotate(288)"></ellipse></g><circle r="2.8" fill="#EE9A7E"></circle></g>
+    <g id="mp-rose"><circle r="11" fill="#E58FA8"></circle><circle r="8" fill="#F4A7B9"></circle><path d="M-5 0C-5 -5 5 -5 5 0C5 4 -3 4 -3 0C-3 -2 2 -2 2 0" stroke="#C25C82" stroke-width="1.4" fill="none" stroke-linecap="round"></path></g>
+    <g id="mp-leaf"><path d="M0 0C6 -9 18 -9 24 0C18 9 6 9 0 0Z" fill="#9DB57E"></path><path d="M1 0H21" stroke="#7E9B62" stroke-width="1"></path></g>
+    <g id="mp-peony"><g fill="#F9C9D6" stroke="#E58FA8" stroke-width="0.8"><path d="M0 0C-9 -6 -10 -20 0 -22C10 -20 9 -6 0 0Z"></path><path d="M0 0C-9 -6 -10 -20 0 -22C10 -20 9 -6 0 0Z" transform="rotate(45)"></path><path d="M0 0C-9 -6 -10 -20 0 -22C10 -20 9 -6 0 0Z" transform="rotate(90)"></path><path d="M0 0C-9 -6 -10 -20 0 -22C10 -20 9 -6 0 0Z" transform="rotate(135)"></path><path d="M0 0C-9 -6 -10 -20 0 -22C10 -20 9 -6 0 0Z" transform="rotate(180)"></path><path d="M0 0C-9 -6 -10 -20 0 -22C10 -20 9 -6 0 0Z" transform="rotate(225)"></path><path d="M0 0C-9 -6 -10 -20 0 -22C10 -20 9 -6 0 0Z" transform="rotate(270)"></path><path d="M0 0C-9 -6 -10 -20 0 -22C10 -20 9 -6 0 0Z" transform="rotate(315)"></path></g><g fill="#F4A7B9" stroke="#D9708F" stroke-width="0.7"><path d="M0 0C-6 -4 -7 -14 0 -15C7 -14 6 -4 0 0Z" transform="rotate(30)"></path><path d="M0 0C-6 -4 -7 -14 0 -15C7 -14 6 -4 0 0Z" transform="rotate(90)"></path><path d="M0 0C-6 -4 -7 -14 0 -15C7 -14 6 -4 0 0Z" transform="rotate(150)"></path><path d="M0 0C-6 -4 -7 -14 0 -15C7 -14 6 -4 0 0Z" transform="rotate(210)"></path><path d="M0 0C-6 -4 -7 -14 0 -15C7 -14 6 -4 0 0Z" transform="rotate(270)"></path><path d="M0 0C-6 -4 -7 -14 0 -15C7 -14 6 -4 0 0Z" transform="rotate(330)"></path></g><circle r="6.5" fill="#E58FA8"></circle><path d="M-3.5 0.5C-3.5 -3.5 3.5 -3.5 3.5 0C3.5 3 -2 3 -2 0C-2 -1.5 1.5 -1.5 1.5 0" stroke="#C25C82" stroke-width="1.1" fill="none" stroke-linecap="round"></path><g fill="#D9B46A"><circle cx="0" cy="-8.5" r="1.1"></circle><circle cx="7.4" cy="-4.2" r="1.1"></circle><circle cx="7.4" cy="4.2" r="1.1"></circle><circle cx="0" cy="8.5" r="1.1"></circle><circle cx="-7.4" cy="4.2" r="1.1"></circle><circle cx="-7.4" cy="-4.2" r="1.1"></circle></g></g>
+    <g id="mp-bud"><path d="M0 0C-5 -3 -5 -11 0 -14C5 -11 5 -3 0 0Z" fill="#F4A7B9" stroke="#D9708F" stroke-width="0.7"></path><path d="M0 0C-4 -1 -5 -5 -4 -7C-2 -4 0 -3 0 0C0 -3 2 -4 4 -7C5 -5 4 -1 0 0Z" fill="#9DB57E"></path></g>
+    <g id="mp-star"><path d="M0 -6L1.4 -1.4L6 0L1.4 1.4L0 6L-1.4 1.4L-6 0L-1.4 -1.4Z" fill="#D9B46A"></path></g>
+  </defs></svg>
+  <svg class="ramo" aria-hidden="true" viewBox="0 0 64 120" style="position: absolute; left: 14px; top: 100px; width: 64px; height: 120px"><path d="M30 112C28 94 32 76 32 56" stroke="#7E9B62" stroke-width="1.3" fill="none" stroke-linecap="round"></path><path d="M31 88C24 86 18 84 15 80" stroke="#7E9B62" stroke-width="1" fill="none" stroke-linecap="round"></path><use href="#mp-leaf" transform="translate(31 70) rotate(-150) scale(0.6)"></use><use href="#mp-leaf" transform="translate(31 74) rotate(-25) scale(0.55)"></use><use href="#mp-leaf" transform="translate(30 98) rotate(-40) scale(0.45)"></use><use href="#mp-bud" transform="translate(15 81) rotate(-35) scale(0.9)"></use><use href="#mp-peony" transform="translate(32 38) scale(1.05)"></use><use href="#mp-fl" transform="translate(52 76) scale(0.5)"></use><use class="brilho" href="#mp-star" transform="translate(8 12) scale(0.45)"></use><use class="brilho" href="#mp-star" transform="translate(58 104) scale(0.35)"></use></svg>
+  <svg class="ramo" aria-hidden="true" viewBox="0 0 64 120" style="position: absolute; right: 14px; top: 112px; width: 64px; height: 120px; transform: scaleX(-1)"><path d="M30 112C28 94 32 76 32 56" stroke="#7E9B62" stroke-width="1.3" fill="none" stroke-linecap="round"></path><path d="M31 88C24 86 18 84 15 80" stroke="#7E9B62" stroke-width="1" fill="none" stroke-linecap="round"></path><use href="#mp-leaf" transform="translate(31 70) rotate(-150) scale(0.6)"></use><use href="#mp-leaf" transform="translate(31 74) rotate(-25) scale(0.55)"></use><use href="#mp-leaf" transform="translate(30 98) rotate(-40) scale(0.45)"></use><use href="#mp-bud" transform="translate(15 81) rotate(-35) scale(0.9)"></use><use href="#mp-peony" transform="translate(32 38) scale(1.05)"></use><use href="#mp-fc" transform="translate(52 76) scale(0.5)"></use><use class="brilho" href="#mp-star" transform="translate(8 12) scale(0.45)"></use></svg>
+  
+  <svg class="ramo" aria-hidden="true" viewBox="0 0 54 80" style="position: absolute; right: 0; top: 468px; width: 54px; height: 80px; transform: scaleX(-1)"><path d="M26 78C24 62 28 48 26 30" stroke="#7E9B62" stroke-width="1.2" fill="none" stroke-linecap="round"></path><path d="M26 56C34 52 40 50 44 44" stroke="#7E9B62" stroke-width="1" fill="none" stroke-linecap="round"></path><use href="#mp-leaf" transform="translate(26 66) rotate(-150) scale(0.5)"></use><use href="#mp-leaf" transform="translate(26 62) rotate(-30) scale(0.45)"></use><use href="#mp-leaf" transform="translate(27 42) rotate(-140) scale(0.4)"></use><use href="#mp-bud" transform="translate(14 52) rotate(-30) scale(0.7)"></use><use href="#mp-fc" transform="translate(44 42) scale(0.5)"></use><use href="#mp-fl" transform="translate(26 24) scale(0.95)"></use><use class="brilho" href="#mp-star" transform="translate(8 10) scale(0.4)"></use></svg>
+
+  <div style="position: absolute; left: 25px; top: 184px; width: 340px; height: 408px">
+    <div aria-hidden="true" style="position: absolute; left: 10px; right: 10px; top: 0; height: 300px; border-radius: 160px 160px 50% 50%; background: #F6BFD0; opacity: 0.5; filter: blur(26px)"></div>
+    <div id="janela" style="position: absolute; left: 31px; top: 31px; width: 278px; height: 377px; border-radius: 139px 139px 0 0; overflow: hidden; -webkit-mask-image: linear-gradient(180deg, #000000 0%, #000000 78%, rgba(0,0,0,0.85) 85%, rgba(0,0,0,0.5) 92%, rgba(0,0,0,0.15) 97%, rgba(0,0,0,0) 100%); mask-image: linear-gradient(180deg, #000000 0%, #000000 78%, rgba(0,0,0,0.85) 85%, rgba(0,0,0,0.5) 92%, rgba(0,0,0,0.15) 97%, rgba(0,0,0,0) 100%)"><img id="foto" src="fotos/alice-estudio.jpg" decoding="async" alt="Alice sorrindo" style="width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; display: block"><div class="porta esq"></div><div class="porta dir"></div></div>
+    <svg aria-hidden="true" viewBox="0 0 300 360" style="position: absolute; inset: 0; width: 340px; height: 408px">
+      <path d="M20 360 V150 A130 130 0 0 1 280 150 V360" fill="none" stroke="#D9B46A" stroke-width="3"></path>
+      <path d="M20 360 V150 A130 130 0 0 1 280 150 V360" fill="none" stroke="#7E9B62" stroke-width="7" stroke-dasharray="2 14" stroke-linecap="round"></path>
+      <g><use href="#mp-leaf" transform="translate(150 22) rotate(-170) scale(0.8)"></use><use href="#mp-leaf" transform="translate(150 22) rotate(-10) scale(0.8)"></use><use href="#mp-leaf" transform="translate(66 52) rotate(-120) scale(0.6)"></use><use href="#mp-leaf" transform="translate(234 52) rotate(-60) scale(0.6)"></use><use href="#mp-leaf" transform="translate(28 112) rotate(150) scale(0.55)"></use><use href="#mp-leaf" transform="translate(272 112) rotate(30) scale(0.55)"></use><use href="#mp-leaf" transform="translate(22 202) rotate(120) scale(0.6)"></use><use href="#mp-leaf" transform="translate(278 202) rotate(60) scale(0.6)"></use><use href="#mp-leaf" transform="translate(20 292) rotate(-150) scale(0.5)"></use><use href="#mp-leaf" transform="translate(280 292) rotate(-30) scale(0.5)"></use><use href="#mp-bud" transform="translate(106 30) rotate(-40) scale(0.9)"></use><use href="#mp-bud" transform="translate(194 30) rotate(40) scale(0.9)"></use><use href="#mp-bud" transform="translate(22 250) rotate(-20) scale(0.8)"></use><use href="#mp-bud" transform="translate(278 250) rotate(20) scale(0.8)"></use><use href="#mp-peony" transform="translate(150 20) scale(0.85)"></use><use href="#mp-fc" transform="translate(66 50) scale(0.95)"></use><use href="#mp-fl" transform="translate(234 50) scale(0.95)"></use><use href="#mp-fl" transform="translate(30 110) scale(0.8)"></use><use href="#mp-fc" transform="translate(270 110) scale(0.8)"></use><use href="#mp-rose" transform="translate(22 200) scale(0.95)"></use><use href="#mp-rose" transform="translate(278 200) scale(0.95)"></use><use href="#mp-fp" transform="translate(20 290) scale(0.8)"></use><use href="#mp-fp" transform="translate(280 290) scale(0.8)"></use><use class="brilho" href="#mp-star" transform="translate(108 8) scale(0.5)"></use><use class="brilho" href="#mp-star" transform="translate(192 8) scale(0.5)"></use></g>
+    </svg>
+  <svg class="borb" aria-hidden="true" viewBox="0 0 40 32" style="position: absolute; top: 259px; width: 26px; height: 21px; left: -16px"><path d="M20 15C16 6 9 1 4 3C0 5 1 12 5 15C9 18 15 17 20 15Z" fill="#9DC9EE" stroke="#7B9CC4" stroke-width="0.7"></path><path d="M20 15C24 6 31 1 36 3C40 5 39 12 35 15C31 18 25 17 20 15Z" fill="#9DC9EE" stroke="#7B9CC4" stroke-width="0.7"></path><path d="M20 16C15 17 8 19 7 24C6 29 12 30 15 27C18 24 19 20 20 16Z" fill="#C9B3EA" stroke="#7B9CC4" stroke-width="0.7"></path><path d="M20 16C25 17 32 19 33 24C34 29 28 30 25 27C22 24 21 20 20 16Z" fill="#C9B3EA" stroke="#7B9CC4" stroke-width="0.7"></path><path d="M18 14C15 9 10 6 7 7C5 9 7 13 10 14C13 15 16 15 18 14Z" fill="#FFFFFF" fill-opacity="0.45"></path><path d="M22 14C25 9 30 6 33 7C35 9 33 13 30 14C27 15 24 15 22 14Z" fill="#FFFFFF" fill-opacity="0.45"></path><g fill="#FFFFFF"><circle cx="5.5" cy="6" r="1.1"></circle><circle cx="34.5" cy="6" r="1.1"></circle><circle cx="11" cy="25" r="1.6" fill-opacity="0.7"></circle><circle cx="29" cy="25" r="1.6" fill-opacity="0.7"></circle></g><path d="M19.4 9C18 5 16 3 14 2.4M20.6 9C22 5 24 3 26 2.4" stroke="#5E3B5A" stroke-width="0.9" fill="none" stroke-linecap="round"></path><circle cx="14" cy="2.4" r="0.9" fill="#5E3B5A"></circle><circle cx="26" cy="2.4" r="0.9" fill="#5E3B5A"></circle><ellipse cx="20" cy="17" rx="1.3" ry="7" fill="#5E3B5A"></ellipse><circle cx="20" cy="9.6" r="1.6" fill="#5E3B5A"></circle></svg></div>
+
+  
+  <div class="frase" style="position: absolute; left: 5px; top: 637px; width: 390px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center">
+    
+    <div style="font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 25px; color: #7B5BA6; width: 330px; box-sizing: border-box; padding: 0 36px; height: 67px"><b>Você foi convidado(a) para o 1º aninho da Alice!</b><svg aria-hidden="true" viewBox="0 0 150 20" style="width: 150px; height: 20px"><path d="M10 10H58M92 10H140" stroke="#D9B46A" stroke-width="1" stroke-linecap="round"></path><use href="#mp-leaf" transform="translate(70 10) rotate(180) scale(0.4)"></use><use href="#mp-leaf" transform="translate(80 10) scale(0.4)"></use><use href="#mp-fp" transform="translate(75 10) scale(0.6)"></use><circle cx="6" cy="10" r="1.8" fill="#C9B3EA"></circle><circle cx="144" cy="10" r="1.8" fill="#F4A7B9"></circle></svg></div>
+  </div>
+  <svg aria-hidden="true" viewBox="0 0 390 44" style="position: absolute; left: 0px; top: 581px; width: 390px; height: 44px"><g stroke="#7E9B62" stroke-width="1.2" fill="none" stroke-linecap="round"><path d="M14 44C12 36 16 30 14 24M28 44C26 34 30 28 28 18M48 44C50 38 46 32 48 26M70 44C68 36 72 30 70 22M98 44C96 38 98 34 98 30M292 44C294 38 292 34 292 30M320 44C322 36 318 30 320 22M342 44C340 38 344 32 342 26M362 44C364 34 360 28 362 18M376 44C378 36 374 30 376 24"></path></g><use href="#mp-leaf" transform="translate(20 42) rotate(-140) scale(0.5)"></use><use href="#mp-leaf" transform="translate(58 42) rotate(-40) scale(0.5)"></use><use href="#mp-leaf" transform="translate(84 42) rotate(-150) scale(0.45)"></use><use href="#mp-leaf" transform="translate(306 42) rotate(-30) scale(0.45)"></use><use href="#mp-leaf" transform="translate(332 42) rotate(-140) scale(0.5)"></use><use href="#mp-leaf" transform="translate(370 42) rotate(-40) scale(0.5)"></use><use href="#mp-fc" transform="translate(14 24) scale(0.5)"></use><use href="#mp-fp" transform="translate(28 18) scale(0.7)"></use><use href="#mp-fl" transform="translate(48 26) scale(0.55)"></use><use href="#mp-peony" transform="translate(70 22) scale(0.6)"></use><use href="#mp-bud" transform="translate(98 30) scale(0.8)"></use><use href="#mp-bud" transform="translate(292 30) scale(0.8)"></use><use href="#mp-peony" transform="translate(320 22) scale(0.6)"></use><use href="#mp-fl" transform="translate(342 26) scale(0.55)"></use><use href="#mp-fp" transform="translate(362 18) scale(0.7)"></use><use href="#mp-fc" transform="translate(376 24) scale(0.5)"></use><use class="brilho" href="#mp-star" transform="translate(118 34) scale(0.4)"></use><use class="brilho" href="#mp-star" transform="translate(272 34) scale(0.4)"></use></svg>
+  <svg class="borb" aria-hidden="true" viewBox="0 0 40 32" style="position: absolute; right: 11px; top: 248px; width: 30px; height: 24px; transform: rotate(16deg)"><path d="M20 15C16 6 9 1 4 3C0 5 1 12 5 15C9 18 15 17 20 15Z" fill="#F4A7B9" stroke="#D9708F" stroke-width="0.7"></path><path d="M20 15C24 6 31 1 36 3C40 5 39 12 35 15C31 18 25 17 20 15Z" fill="#F4A7B9" stroke="#D9708F" stroke-width="0.7"></path><path d="M20 16C15 17 8 19 7 24C6 29 12 30 15 27C18 24 19 20 20 16Z" fill="#F5B49B" stroke="#D9708F" stroke-width="0.7"></path><path d="M20 16C25 17 32 19 33 24C34 29 28 30 25 27C22 24 21 20 20 16Z" fill="#F5B49B" stroke="#D9708F" stroke-width="0.7"></path><path d="M18 14C15 9 10 6 7 7C5 9 7 13 10 14C13 15 16 15 18 14Z" fill="#FFFFFF" fill-opacity="0.45"></path><path d="M22 14C25 9 30 6 33 7C35 9 33 13 30 14C27 15 24 15 22 14Z" fill="#FFFFFF" fill-opacity="0.45"></path><g fill="#FFFFFF"><circle cx="5.5" cy="6" r="1.1"></circle><circle cx="34.5" cy="6" r="1.1"></circle><circle cx="11" cy="25" r="1.6" fill-opacity="0.7"></circle><circle cx="29" cy="25" r="1.6" fill-opacity="0.7"></circle></g><path d="M19.4 9C18 5 16 3 14 2.4M20.6 9C22 5 24 3 26 2.4" stroke="#5E3B5A" stroke-width="0.9" fill="none" stroke-linecap="round"></path><circle cx="14" cy="2.4" r="0.9" fill="#5E3B5A"></circle><circle cx="26" cy="2.4" r="0.9" fill="#5E3B5A"></circle><ellipse cx="20" cy="17" rx="1.3" ry="7" fill="#5E3B5A"></ellipse><circle cx="20" cy="9.6" r="1.6" fill="#5E3B5A"></circle></svg>
+  
+
+  
+  <div class="titulo" style="position: absolute; left: 0; top: 56px; width: 390px; display: flex; flex-direction: column; align-items: center; text-align: center">
+    <div style="font-family: 'Cormorant Garamond', serif; font-size: 16px; font-weight: 700; letter-spacing: 4px; text-transform: uppercase; color: #7B5BA6">Jardim Encantado da</div>
+    <h1 style="margin: 0; font-family: 'Parisienne', cursive; font-weight: 400; font-size: 84px; line-height: 1; color: #C25C82">Alice</h1>
+  </div>
+  
+
+  <div style="position: absolute; left: 32px; right: 32px; bottom: 41px">
+    <button id="abrir" style="border: 0; width: 100%; font-family: inherit; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; height: 54px; border-radius: 27px; background: #C25C82; color: #FFFFFF; text-decoration: none; font-weight: 700; font-size: 16px; box-shadow: 0 10px 22px rgba(194,92,130,0.35)">
+      <svg aria-hidden="true" viewBox="0 0 24 24" style="width: 20px; height: 20px"><path d="M12 7C10 3 4 4 5 9C6 12 10 12 12 11C14 12 18 12 19 9C20 4 14 3 12 7Z" fill="none" stroke="#FFFFFF" stroke-width="1.6"></path><path d="M12 11V20" stroke="#FFFFFF" stroke-width="1.6"></path></svg>
+      <span id="abrir-txt">Toque para abrir o portão</span>
+    </button>
+  </div>
+
+  
+<svg class="borb" aria-hidden="true" viewBox="0 0 40 32" style="position: absolute; left: 13px; top: 32px; width: 40px; height: 32px; transform: rotate(-14deg)"><path d="M20 15C16 6 9 1 4 3C0 5 1 12 5 15C9 18 15 17 20 15Z" fill="#C9B3EA" stroke="#9C7CCB" stroke-width="0.7"></path><path d="M20 15C24 6 31 1 36 3C40 5 39 12 35 15C31 18 25 17 20 15Z" fill="#C9B3EA" stroke="#9C7CCB" stroke-width="0.7"></path><path d="M20 16C15 17 8 19 7 24C6 29 12 30 15 27C18 24 19 20 20 16Z" fill="#F4A7B9" stroke="#9C7CCB" stroke-width="0.7"></path><path d="M20 16C25 17 32 19 33 24C34 29 28 30 25 27C22 24 21 20 20 16Z" fill="#F4A7B9" stroke="#9C7CCB" stroke-width="0.7"></path><path d="M18 14C15 9 10 6 7 7C5 9 7 13 10 14C13 15 16 15 18 14Z" fill="#FFFFFF" fill-opacity="0.45"></path><path d="M22 14C25 9 30 6 33 7C35 9 33 13 30 14C27 15 24 15 22 14Z" fill="#FFFFFF" fill-opacity="0.45"></path><g fill="#FFFFFF"><circle cx="5.5" cy="6" r="1.1"></circle><circle cx="34.5" cy="6" r="1.1"></circle><circle cx="11" cy="25" r="1.6" fill-opacity="0.7"></circle><circle cx="29" cy="25" r="1.6" fill-opacity="0.7"></circle></g><path d="M19.4 9C18 5 16 3 14 2.4M20.6 9C22 5 24 3 26 2.4" stroke="#5E3B5A" stroke-width="0.9" fill="none" stroke-linecap="round"></path><circle cx="14" cy="2.4" r="0.9" fill="#5E3B5A"></circle><circle cx="26" cy="2.4" r="0.9" fill="#5E3B5A"></circle><ellipse cx="20" cy="17" rx="1.3" ry="7" fill="#5E3B5A"></ellipse><circle cx="20" cy="9.6" r="1.6" fill="#5E3B5A"></circle></svg></div>
+</div>
+</div>
+
+<main id="pagina" class="oculto" aria-label="Convite da Alice">
+<div id="pagina-zoom">
+<div id="pg" style="width: 390px; position: relative; isolation: isolate; overflow: hidden; background: #FFF6F8; font-family: 'Nunito', sans-serif; color: #5E3B5A; padding-bottom: 48px">
+  <div aria-hidden="true" style="position: absolute; z-index: -1; right: -110px; top: 760px; width: 280px; height: 280px; border-radius: 50%; background: #E3D4F4; opacity: 0.55; filter: blur(40px)"></div>
+  <div aria-hidden="true" style="position: absolute; z-index: -1; left: -120px; top: 1250px; width: 300px; height: 300px; border-radius: 50%; background: #F9D3DE; opacity: 0.6; filter: blur(40px)"></div>
+  <div aria-hidden="true" style="position: absolute; z-index: -1; right: -100px; top: 1760px; width: 270px; height: 240px; border-radius: 50%; background: #FBE0D3; opacity: 0.6; filter: blur(40px)"></div>
+  <div aria-hidden="true" style="position: absolute; z-index: -1; left: -110px; top: 2300px; width: 290px; height: 290px; border-radius: 50%; background: #E3D4F4; opacity: 0.5; filter: blur(40px)"></div>
+  <div aria-hidden="true" style="position: absolute; z-index: -1; right: -90px; top: 2780px; width: 260px; height: 260px; border-radius: 50%; background: #F9D3DE; opacity: 0.6; filter: blur(40px)"></div>
+
+  <section style="position: relative; isolation: isolate; overflow: hidden; padding: 36px 24px 28px; display: flex; flex-direction: column; align-items: center; text-align: center; background: #FCE9EF">
+    <svg aria-hidden="true" width="0" height="0" style="position: absolute"><defs>
+      <g id="aj-fp"><g fill="#F4A7B9"><ellipse cy="-7" rx="5" ry="8"></ellipse><ellipse cy="-7" rx="5" ry="8" transform="rotate(72)"></ellipse><ellipse cy="-7" rx="5" ry="8" transform="rotate(144)"></ellipse><ellipse cy="-7" rx="5" ry="8" transform="rotate(216)"></ellipse><ellipse cy="-7" rx="5" ry="8" transform="rotate(288)"></ellipse></g><g fill="#FBD3DE"><ellipse cy="-5" rx="2" ry="4"></ellipse><ellipse cy="-5" rx="2" ry="4" transform="rotate(72)"></ellipse><ellipse cy="-5" rx="2" ry="4" transform="rotate(144)"></ellipse><ellipse cy="-5" rx="2" ry="4" transform="rotate(216)"></ellipse><ellipse cy="-5" rx="2" ry="4" transform="rotate(288)"></ellipse></g><circle r="3.2" fill="#D9B46A"></circle></g>
+      <g id="aj-fl"><g fill="#C9B3EA"><ellipse cy="-7" rx="5" ry="8"></ellipse><ellipse cy="-7" rx="5" ry="8" transform="rotate(72)"></ellipse><ellipse cy="-7" rx="5" ry="8" transform="rotate(144)"></ellipse><ellipse cy="-7" rx="5" ry="8" transform="rotate(216)"></ellipse><ellipse cy="-7" rx="5" ry="8" transform="rotate(288)"></ellipse></g><circle r="3.2" fill="#9C7CCB"></circle></g>
+      <g id="aj-fc"><g fill="#F5B49B"><ellipse cy="-6" rx="4.5" ry="7"></ellipse><ellipse cy="-6" rx="4.5" ry="7" transform="rotate(72)"></ellipse><ellipse cy="-6" rx="4.5" ry="7" transform="rotate(144)"></ellipse><ellipse cy="-6" rx="4.5" ry="7" transform="rotate(216)"></ellipse><ellipse cy="-6" rx="4.5" ry="7" transform="rotate(288)"></ellipse></g><circle r="2.8" fill="#EE9A7E"></circle></g>
+      <g id="aj-rose"><circle r="11" fill="#E58FA8"></circle><circle r="8" fill="#F4A7B9"></circle><path d="M-5 0C-5 -5 5 -5 5 0C5 4 -3 4 -3 0C-3 -2 2 -2 2 0" stroke="#C25C82" stroke-width="1.4" fill="none" stroke-linecap="round"></path></g>
+      <g id="aj-leaf"><path d="M0 0C6 -9 18 -9 24 0C18 9 6 9 0 0Z" fill="#9DB57E"></path><path d="M1 0H21" stroke="#7E9B62" stroke-width="1"></path></g>
+      <g id="aj-peony"><g fill="#F9C9D6" stroke="#E58FA8" stroke-width="0.8"><path d="M0 0C-9 -6 -10 -20 0 -22C10 -20 9 -6 0 0Z"></path><path d="M0 0C-9 -6 -10 -20 0 -22C10 -20 9 -6 0 0Z" transform="rotate(45)"></path><path d="M0 0C-9 -6 -10 -20 0 -22C10 -20 9 -6 0 0Z" transform="rotate(90)"></path><path d="M0 0C-9 -6 -10 -20 0 -22C10 -20 9 -6 0 0Z" transform="rotate(135)"></path><path d="M0 0C-9 -6 -10 -20 0 -22C10 -20 9 -6 0 0Z" transform="rotate(180)"></path><path d="M0 0C-9 -6 -10 -20 0 -22C10 -20 9 -6 0 0Z" transform="rotate(225)"></path><path d="M0 0C-9 -6 -10 -20 0 -22C10 -20 9 -6 0 0Z" transform="rotate(270)"></path><path d="M0 0C-9 -6 -10 -20 0 -22C10 -20 9 -6 0 0Z" transform="rotate(315)"></path></g><g stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="0.6" fill="none" stroke-linecap="round"><path d="M0 -8V-18"></path><path d="M0 -8V-18" transform="rotate(90)"></path><path d="M0 -8V-18" transform="rotate(180)"></path><path d="M0 -8V-18" transform="rotate(270)"></path></g><g fill="#F4A7B9" stroke="#D9708F" stroke-width="0.7"><path d="M0 0C-6 -4 -7 -14 0 -15C7 -14 6 -4 0 0Z" transform="rotate(30)"></path><path d="M0 0C-6 -4 -7 -14 0 -15C7 -14 6 -4 0 0Z" transform="rotate(90)"></path><path d="M0 0C-6 -4 -7 -14 0 -15C7 -14 6 -4 0 0Z" transform="rotate(150)"></path><path d="M0 0C-6 -4 -7 -14 0 -15C7 -14 6 -4 0 0Z" transform="rotate(210)"></path><path d="M0 0C-6 -4 -7 -14 0 -15C7 -14 6 -4 0 0Z" transform="rotate(270)"></path><path d="M0 0C-6 -4 -7 -14 0 -15C7 -14 6 -4 0 0Z" transform="rotate(330)"></path></g><circle r="6.5" fill="#E58FA8"></circle><path d="M-3.5 0.5C-3.5 -3.5 3.5 -3.5 3.5 0C3.5 3 -2 3 -2 0C-2 -1.5 1.5 -1.5 1.5 0" stroke="#C25C82" stroke-width="1.1" fill="none" stroke-linecap="round"></path><g fill="#D9B46A"><circle cx="0" cy="-8.5" r="1.1"></circle><circle cx="7.4" cy="-4.2" r="1.1"></circle><circle cx="7.4" cy="4.2" r="1.1"></circle><circle cx="0" cy="8.5" r="1.1"></circle><circle cx="-7.4" cy="4.2" r="1.1"></circle><circle cx="-7.4" cy="-4.2" r="1.1"></circle></g></g><g id="aj-bud"><path d="M0 0C-5 -3 -5 -11 0 -14C5 -11 5 -3 0 0Z" fill="#F4A7B9" stroke="#D9708F" stroke-width="0.7"></path><path d="M0 0C-4 -1 -5 -5 -4 -7C-2 -4 0 -3 0 0C0 -3 2 -4 4 -7C5 -5 4 -1 0 0Z" fill="#9DB57E"></path></g><g id="aj-star"><path d="M0 -6L1.4 -1.4L6 0L1.4 1.4L0 6L-1.4 1.4L-6 0L-1.4 -1.4Z" fill="#D9B46A"></path></g>
+      <symbol id="aj-bf" viewBox="0 0 40 32"><path d="M20 15C16 6 9 1 4 3C0 5 1 12 5 15C9 18 15 17 20 15Z" fill="#F4A7B9" stroke="#C25C82" stroke-width="0.7"></path><path d="M20 15C24 6 31 1 36 3C40 5 39 12 35 15C31 18 25 17 20 15Z" fill="#F4A7B9" stroke="#C25C82" stroke-width="0.7"></path><path d="M20 16C15 17 8 19 7 24C6 29 12 30 15 27C18 24 19 20 20 16Z" fill="#F5B49B" stroke="#C25C82" stroke-width="0.7"></path><path d="M20 16C25 17 32 19 33 24C34 29 28 30 25 27C22 24 21 20 20 16Z" fill="#F5B49B" stroke="#C25C82" stroke-width="0.7"></path><path d="M18 14C15 9 10 6 7 7C5 9 7 13 10 14C13 15 16 15 18 14Z" fill="#FFFFFF" fill-opacity="0.45"></path><path d="M22 14C25 9 30 6 33 7C35 9 33 13 30 14C27 15 24 15 22 14Z" fill="#FFFFFF" fill-opacity="0.45"></path><path d="M19.4 9C18 5 16 3 14 2.4M20.6 9C22 5 24 3 26 2.4" stroke="#5E3B5A" stroke-width="0.9" fill="none" stroke-linecap="round"></path><ellipse cx="20" cy="17" rx="1.3" ry="7" fill="#5E3B5A"></ellipse></symbol>
+    </defs></svg>
+    
+    
+    
+    
+    <div style="position: absolute; z-index: -1; left: -90px; top: 200px; width: 260px; height: 260px; border-radius: 50%; background: #F9D3DE; opacity: 0.6; filter: blur(34px)"></div>
+    <div style="position: absolute; z-index: -1; right: -100px; top: 70px; width: 250px; height: 250px; border-radius: 50%; background: #E3D4F4; opacity: 0.65; filter: blur(34px)"></div>
+    <div style="position: absolute; z-index: -1; left: 80px; bottom: -80px; width: 260px; height: 180px; border-radius: 50%; background: #FBE0D3; opacity: 0.6; filter: blur(34px)"></div>
+    <svg class="ramo" aria-hidden="true" viewBox="0 0 64 120" style="position: absolute; left: 2px; top: 110px; width: 64px; height: 120px"><path d="M30 112C28 94 32 76 32 56" stroke="#7E9B62" stroke-width="1.3" fill="none" stroke-linecap="round"></path><path d="M31 88C24 86 18 84 15 80" stroke="#7E9B62" stroke-width="1" fill="none" stroke-linecap="round"></path><use href="#aj-leaf" transform="translate(31 70) rotate(-150) scale(0.6)"></use><use href="#aj-leaf" transform="translate(31 74) rotate(-25) scale(0.55)"></use><use href="#aj-leaf" transform="translate(30 98) rotate(-40) scale(0.45)"></use><use href="#aj-bud" transform="translate(15 81) rotate(-35) scale(0.9)"></use><use href="#aj-peony" transform="translate(32 38) scale(1.05)"></use><use href="#aj-fl" transform="translate(52 76) scale(0.5)"></use><use class="brilho" href="#aj-star" transform="translate(8 12) scale(0.45)"></use><use class="brilho" href="#aj-star" transform="translate(58 104) scale(0.35)"></use></svg>
+    <svg class="ramo" aria-hidden="true" viewBox="0 0 64 120" style="position: absolute; right: 2px; top: 160px; width: 64px; height: 120px; transform: scaleX(-1)"><path d="M30 112C28 94 32 76 32 56" stroke="#7E9B62" stroke-width="1.3" fill="none" stroke-linecap="round"></path><path d="M31 88C24 86 18 84 15 80" stroke="#7E9B62" stroke-width="1" fill="none" stroke-linecap="round"></path><use href="#aj-leaf" transform="translate(31 70) rotate(-150) scale(0.6)"></use><use href="#aj-leaf" transform="translate(31 74) rotate(-25) scale(0.55)"></use><use href="#aj-leaf" transform="translate(30 98) rotate(-40) scale(0.45)"></use><use href="#aj-bud" transform="translate(15 81) rotate(-35) scale(0.9)"></use><use href="#aj-peony" transform="translate(32 38) scale(1.05)"></use><use href="#aj-fc" transform="translate(52 76) scale(0.5)"></use><use class="brilho" href="#aj-star" transform="translate(8 12) scale(0.45)"></use></svg>
+    <svg class="ramo" aria-hidden="true" viewBox="0 0 54 80" style="position: absolute; left: 16px; top: 400px; width: 54px; height: 80px"><path d="M26 78C24 62 28 48 26 30" stroke="#7E9B62" stroke-width="1.2" fill="none" stroke-linecap="round"></path><path d="M26 56C34 52 40 50 44 44" stroke="#7E9B62" stroke-width="1" fill="none" stroke-linecap="round"></path><use href="#aj-leaf" transform="translate(26 66) rotate(-150) scale(0.5)"></use><use href="#aj-leaf" transform="translate(26 62) rotate(-30) scale(0.45)"></use><use href="#aj-leaf" transform="translate(27 42) rotate(-140) scale(0.4)"></use><use href="#aj-bud" transform="translate(14 52) rotate(-30) scale(0.7)"></use><use href="#aj-fl" transform="translate(44 42) scale(0.5)"></use><use href="#aj-fp" transform="translate(26 24) scale(0.95)"></use><use class="brilho" href="#aj-star" transform="translate(8 10) scale(0.4)"></use><use class="brilho" href="#aj-star" transform="translate(48 12) scale(0.35)"></use></svg>
+    <svg class="ramo" aria-hidden="true" viewBox="0 0 54 80" style="position: absolute; right: 16px; top: 440px; width: 54px; height: 80px; transform: scaleX(-1)"><path d="M26 78C24 62 28 48 26 30" stroke="#7E9B62" stroke-width="1.2" fill="none" stroke-linecap="round"></path><path d="M26 56C34 52 40 50 44 44" stroke="#7E9B62" stroke-width="1" fill="none" stroke-linecap="round"></path><use href="#aj-leaf" transform="translate(26 66) rotate(-150) scale(0.5)"></use><use href="#aj-leaf" transform="translate(26 62) rotate(-30) scale(0.45)"></use><use href="#aj-leaf" transform="translate(27 42) rotate(-140) scale(0.4)"></use><use href="#aj-bud" transform="translate(14 52) rotate(-30) scale(0.7)"></use><use href="#aj-fc" transform="translate(44 42) scale(0.5)"></use><use href="#aj-fl" transform="translate(26 24) scale(0.95)"></use><use class="brilho" href="#aj-star" transform="translate(8 10) scale(0.4)"></use></svg>
+    <svg aria-hidden="true" viewBox="0 0 390 44" style="position: absolute; left: 0; bottom: 0; width: 390px; height: 44px"><g stroke="#7E9B62" stroke-width="1.2" fill="none" stroke-linecap="round"><path d="M14 44C12 36 16 30 14 24M28 44C26 34 30 28 28 18M48 44C50 38 46 32 48 26M70 44C68 36 72 30 70 22M98 44C96 38 98 34 98 30M292 44C294 38 292 34 292 30M320 44C322 36 318 30 320 22M342 44C340 38 344 32 342 26M362 44C364 34 360 28 362 18M376 44C378 36 374 30 376 24"></path></g><use href="#aj-leaf" transform="translate(20 42) rotate(-140) scale(0.5)"></use><use href="#aj-leaf" transform="translate(58 42) rotate(-40) scale(0.5)"></use><use href="#aj-leaf" transform="translate(84 42) rotate(-150) scale(0.45)"></use><use href="#aj-leaf" transform="translate(306 42) rotate(-30) scale(0.45)"></use><use href="#aj-leaf" transform="translate(332 42) rotate(-140) scale(0.5)"></use><use href="#aj-leaf" transform="translate(370 42) rotate(-40) scale(0.5)"></use><use href="#aj-fc" transform="translate(14 24) scale(0.5)"></use><use href="#aj-fp" transform="translate(28 18) scale(0.7)"></use><use href="#aj-fl" transform="translate(48 26) scale(0.55)"></use><use href="#aj-peony" transform="translate(70 22) scale(0.6)"></use><use href="#aj-bud" transform="translate(98 30) scale(0.8)"></use><use href="#aj-bud" transform="translate(292 30) scale(0.8)"></use><use href="#aj-peony" transform="translate(320 22) scale(0.6)"></use><use href="#aj-fl" transform="translate(342 26) scale(0.55)"></use><use href="#aj-fp" transform="translate(362 18) scale(0.7)"></use><use href="#aj-fc" transform="translate(376 24) scale(0.5)"></use><use class="brilho" href="#aj-star" transform="translate(118 34) scale(0.4)"></use><use class="brilho" href="#aj-star" transform="translate(272 34) scale(0.4)"></use></svg>
+    <svg aria-hidden="true" viewBox="0 0 390 60" style="position: absolute; top: 0; left: 0; width: 390px; height: 60px"><path d="M0 18C90 42 150 10 195 22C240 34 300 6 390 18" stroke="#9DB57E" stroke-width="1.6" fill="none"></path><use href="#aj-leaf" transform="translate(52 26) rotate(20) scale(0.7)"></use><use href="#aj-leaf" transform="translate(170 18) rotate(-160) scale(0.6)"></use><use href="#aj-leaf" transform="translate(220 24) rotate(-20) scale(0.6)"></use><use href="#aj-leaf" transform="translate(338 22) rotate(200) scale(0.7)"></use><use href="#aj-fp" transform="translate(22 22) scale(0.9)"></use><use href="#aj-rose" transform="translate(195 22) scale(0.8)"></use><use href="#aj-fl" transform="translate(368 20) scale(0.9)"></use><use class="brilho" href="#aj-star" transform="translate(110 34) scale(0.6)"></use><use class="brilho" href="#aj-star" transform="translate(282 30) scale(0.6)"></use></svg>
+    <div style="position: relative; width: 250px; height: 310px; margin-top: 20px">
+      <div aria-hidden="true" style="position: absolute; z-index: -1; left: -18px; right: -18px; top: -18px; height: 230px; border-radius: 143px 143px 50% 50%; background: #F6BFD0; opacity: 0.5; filter: blur(26px)"></div>
+      <div style="position: absolute; inset: 0; border-radius: 125px 125px 0 0; overflow: hidden; -webkit-mask-image: linear-gradient(180deg, #000000 0%, #000000 78%, rgba(0,0,0,0.85) 85%, rgba(0,0,0,0.5) 92%, rgba(0,0,0,0.15) 97%, rgba(0,0,0,0) 100%); mask-image: linear-gradient(180deg, #000000 0%, #000000 78%, rgba(0,0,0,0.85) 85%, rgba(0,0,0,0.5) 92%, rgba(0,0,0,0.15) 97%, rgba(0,0,0,0) 100%)">
+        <img id="hero-foto" src="fotos/alice-arco.jpg" alt="Alice" style="width: 100%; height: 100%; object-fit: cover; object-position: 50% 80%; border-radius: 125px 125px 0 0; display: block">
+      </div>
+      <div style="position: absolute; left: -26px; bottom: 26px; width: 76px; height: 76px; border-radius: 50%; background: #C25C82; color: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 6px 14px rgba(194,92,130,0.35); border: 3px solid #FFFFFF">
+        <div style="font-family: 'Parisienne', cursive; font-size: 44px; font-weight: 400; line-height: 0.85; margin-top: 6px" id="idade-n">1</div>
+        <div style="font-size: 11px; font-weight: 700; letter-spacing: 1px" id="idade-t">aninho</div>
+      </div>
+      <svg aria-hidden="true" viewBox="0 0 110 34" style="position: absolute; left: 70px; top: -16px; width: 110px; height: 34px"><path d="M6 26C30 12 80 12 104 26" stroke="#7E9B62" stroke-width="1.4" fill="none" stroke-linecap="round"></path><use href="#aj-leaf" transform="translate(52 16) rotate(-165) scale(0.6)"></use><use href="#aj-leaf" transform="translate(58 16) rotate(-15) scale(0.6)"></use><use href="#aj-fl" transform="translate(30 19) scale(0.55)"></use><use href="#aj-fc" transform="translate(80 19) scale(0.55)"></use><use href="#aj-fp" transform="translate(55 15) scale(0.85)"></use><use class="brilho" href="#aj-star" transform="translate(8 18) scale(0.45)"></use><use class="brilho" href="#aj-star" transform="translate(102 18) scale(0.45)"></use></svg>
+      <svg aria-hidden="true" viewBox="0 0 96 64" style="position: absolute; right: -34px; bottom: -16px; width: 96px; height: 64px"><use href="#aj-leaf" transform="translate(48 40) rotate(-160) scale(0.9)"></use><use href="#aj-leaf" transform="translate(48 40) rotate(-20) scale(0.9)"></use><use href="#aj-leaf" transform="translate(48 40) rotate(-80) scale(0.7)"></use><use href="#aj-fc" transform="translate(60 20) scale(0.55)"></use><use href="#aj-fp" transform="translate(26 46) scale(0.8)"></use><use href="#aj-fl" transform="translate(72 48) scale(0.7)"></use><use href="#aj-rose" transform="translate(48 40)"></use><use class="brilho" href="#aj-star" transform="translate(88 18) scale(0.55)"></use></svg>
+      <svg aria-hidden="true" viewBox="0 0 60 50" style="position: absolute; left: -40px; bottom: 4px; width: 60px; height: 50px"><use href="#aj-leaf" transform="translate(34 30) rotate(-150) scale(0.8)"></use><use href="#aj-leaf" transform="translate(34 30) rotate(160) scale(0.7)"></use><use href="#aj-fl" transform="translate(14 22) scale(0.6)"></use></svg>
+      <svg class="borb" aria-hidden="true" viewBox="0 0 40 32" style="position: absolute; right: -18px; top: 30px; width: 44px; height: 35px; transform: rotate(14deg)"><path d="M20 15C16 6 9 1 4 3C0 5 1 12 5 15C9 18 15 17 20 15Z" fill="#C9B3EA" stroke="#9C7CCB" stroke-width="0.7"></path><path d="M20 15C24 6 31 1 36 3C40 5 39 12 35 15C31 18 25 17 20 15Z" fill="#C9B3EA" stroke="#9C7CCB" stroke-width="0.7"></path><path d="M20 16C15 17 8 19 7 24C6 29 12 30 15 27C18 24 19 20 20 16Z" fill="#F4A7B9" stroke="#9C7CCB" stroke-width="0.7"></path><path d="M20 16C25 17 32 19 33 24C34 29 28 30 25 27C22 24 21 20 20 16Z" fill="#F4A7B9" stroke="#9C7CCB" stroke-width="0.7"></path><path d="M18 14C15 9 10 6 7 7C5 9 7 13 10 14C13 15 16 15 18 14Z" fill="#FFFFFF" fill-opacity="0.45"></path><path d="M22 14C25 9 30 6 33 7C35 9 33 13 30 14C27 15 24 15 22 14Z" fill="#FFFFFF" fill-opacity="0.45"></path><g fill="#FFFFFF"><circle cx="5.5" cy="6" r="1.1"></circle><circle cx="34.5" cy="6" r="1.1"></circle><circle cx="11" cy="25" r="1.6" fill-opacity="0.7"></circle><circle cx="29" cy="25" r="1.6" fill-opacity="0.7"></circle></g><path d="M19.4 9C18 5 16 3 14 2.4M20.6 9C22 5 24 3 26 2.4" stroke="#5E3B5A" stroke-width="0.9" fill="none" stroke-linecap="round"></path><circle cx="14" cy="2.4" r="0.9" fill="#5E3B5A"></circle><circle cx="26" cy="2.4" r="0.9" fill="#5E3B5A"></circle><ellipse cx="20" cy="17" rx="1.3" ry="7" fill="#5E3B5A"></ellipse><circle cx="20" cy="9.6" r="1.6" fill="#5E3B5A"></circle></svg>
+    </div>
+    <div style="font-family: 'Cormorant Garamond', serif; font-size: 14px; font-weight: 700; letter-spacing: 4px; text-transform: uppercase; color: #7B5BA6; margin-top: 22px">Jardim Encantado da</div>
+    <h1 style="margin: 0; font-family: 'Parisienne', cursive; font-weight: 400; font-size: 72px; line-height: 1.05; color: #C25C82">Alice</h1>
+    <div style="display: flex; flex-direction: column; gap: 2px; margin-top: 10px; font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 600; color: #5E3B5A">
+      <div id="d-dia">Domingo</div>
+      <div id="d-data">17 de janeiro de 2027</div>
+      <div id="d-hora">às 15h</div>
+    </div>
+    <svg aria-hidden="true" viewBox="0 0 150 20" style="width: 150px; height: 20px; margin-top: 14px"><path d="M10 10H58M92 10H140" stroke="#D9B46A" stroke-width="1" stroke-linecap="round"></path><use href="#aj-leaf" transform="translate(70 10) rotate(180) scale(0.4)"></use><use href="#aj-leaf" transform="translate(80 10) scale(0.4)"></use><use href="#aj-fp" transform="translate(75 10) scale(0.6)"></use><circle cx="6" cy="10" r="1.8" fill="#C9B3EA"></circle><circle cx="144" cy="10" r="1.8" fill="#F4A7B9"></circle></svg>
+  </section>
+
+  <svg aria-hidden="true" viewBox="0 0 390 28" preserveAspectRatio="none" style="display: block; width: 390px; height: 28px; margin-top: -1px"><path d="M0 0H390V8C340 26 280 28 225 16C170 4 120 2 70 14C42 21 18 22 0 18Z" fill="#FCE9EF"></path></svg>
+  <section style="padding: 22px 32px 8px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 18px">
+    <svg aria-hidden="true" viewBox="0 0 200 36" style="width: 200px; height: 36px"><g id="vinha"><path d="M4 20C24 10 44 30 78 19" stroke="#7E9B62" stroke-width="1.6" fill="none" stroke-linecap="round"></path><g fill="#9DB57E"><ellipse cx="20" cy="14" rx="6" ry="2.5" transform="rotate(-30 20 14)"></ellipse><ellipse cx="48" cy="26" rx="6" ry="2.5" transform="rotate(25 48 26)"></ellipse><ellipse cx="66" cy="15" rx="5.5" ry="2.3" transform="rotate(-25 66 15)"></ellipse></g><circle cx="34" cy="18" r="4.5" fill="#F4A7B9"></circle><circle cx="34" cy="18" r="1.8" fill="#E58FA8"></circle><circle cx="8" cy="19" r="3" fill="#C9B3EA"></circle><circle cx="58" cy="22" r="2.5" fill="#D9B46A"></circle></g><g transform="translate(200 0) scale(-1 1)"><path d="M4 20C24 10 44 30 78 19" stroke="#7E9B62" stroke-width="1.6" fill="none" stroke-linecap="round"></path><g fill="#9DB57E"><ellipse cx="20" cy="14" rx="6" ry="2.5" transform="rotate(-30 20 14)"></ellipse><ellipse cx="48" cy="26" rx="6" ry="2.5" transform="rotate(25 48 26)"></ellipse><ellipse cx="66" cy="15" rx="5.5" ry="2.3" transform="rotate(-25 66 15)"></ellipse></g><circle cx="34" cy="18" r="4.5" fill="#F4A7B9"></circle><circle cx="34" cy="18" r="1.8" fill="#E58FA8"></circle><circle cx="8" cy="19" r="3" fill="#C9B3EA"></circle><circle cx="58" cy="22" r="2.5" fill="#D9B46A"></circle></g><g transform="translate(80 2)"><path d="M20 15C16 6 9 1 4 3C0 5 1 12 5 15C9 18 15 17 20 15Z" fill="#C9B3EA" stroke="#9C7CCB" stroke-width="0.7"></path><path d="M20 15C24 6 31 1 36 3C40 5 39 12 35 15C31 18 25 17 20 15Z" fill="#C9B3EA" stroke="#9C7CCB" stroke-width="0.7"></path><path d="M20 16C15 17 8 19 7 24C6 29 12 30 15 27C18 24 19 20 20 16Z" fill="#F4A7B9" stroke="#9C7CCB" stroke-width="0.7"></path><path d="M20 16C25 17 32 19 33 24C34 29 28 30 25 27C22 24 21 20 20 16Z" fill="#F4A7B9" stroke="#9C7CCB" stroke-width="0.7"></path><path d="M18 14C15 9 10 6 7 7C5 9 7 13 10 14C13 15 16 15 18 14Z" fill="#FFFFFF" fill-opacity="0.45"></path><path d="M22 14C25 9 30 6 33 7C35 9 33 13 30 14C27 15 24 15 22 14Z" fill="#FFFFFF" fill-opacity="0.45"></path><g fill="#FFFFFF"><circle cx="5.5" cy="6" r="1.1"></circle><circle cx="34.5" cy="6" r="1.1"></circle><circle cx="11" cy="25" r="1.6" fill-opacity="0.7"></circle><circle cx="29" cy="25" r="1.6" fill-opacity="0.7"></circle></g><path d="M19.4 9C18 5 16 3 14 2.4M20.6 9C22 5 24 3 26 2.4" stroke="#5E3B5A" stroke-width="0.9" fill="none" stroke-linecap="round"></path><circle cx="14" cy="2.4" r="0.9" fill="#5E3B5A"></circle><circle cx="26" cy="2.4" r="0.9" fill="#5E3B5A"></circle><ellipse cx="20" cy="17" rx="1.3" ry="7" fill="#5E3B5A"></ellipse><circle cx="20" cy="9.6" r="1.6" fill="#5E3B5A"></circle></g></svg>
+    <p style="margin: 0; font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 22px; line-height: 1.4; color: #7B5BA6" id="frase1">“Uma linda história Deus já havia escrito… e com a flor mais linda do nosso jardim, Ele nos abençoou.”</p>
+    <p id="frase2" style="margin: 0; font-size: 16px; line-height: 1.6">Vamos celebrar o 1º aninho do nosso grande amor!</p><section style="margin: 36px 20px 0; padding: 24px 20px; border-radius: 24px; background: #FFFFFF; box-shadow: 0 10px 26px rgba(123,91,166,0.12); display: flex; flex-direction: column; gap: 14px; text-align: start; position: relative; width: 312px; box-sizing: border-box">
+    <h2 style="margin: 0; font-family: 'Cormorant Garamond', serif; font-size: 26px; font-weight: 600; text-align: center">Data e local:</h2>
+    <svg aria-hidden="true" viewBox="0 0 64 44" style="position: absolute; right: -10px; top: -14px; width: 64px; height: 44px"><use href="#aj-leaf" transform="translate(28 22) rotate(-150) scale(0.8)"></use><use href="#aj-leaf" transform="translate(30 22) rotate(-40) scale(0.7)"></use><use href="#aj-fp" transform="translate(30 22)"></use><use href="#aj-fl" transform="translate(50 32) scale(0.6)"></use><use class="brilho" href="#aj-star" transform="translate(10 34) scale(0.6)"></use></svg>
+    <div style="display: flex; gap: 14px; align-items: flex-start">
+      <div style="width: 44px; height: 44px; flex: none; border-radius: 50%; background: #FCE9EF; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" viewBox="0 0 24 24" style="width: 22px; height: 22px"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5" fill="none" stroke="#C25C82" stroke-width="1.8"></rect><path d="M4 10H20M8.5 3.5V7M15.5 3.5V7" stroke="#C25C82" stroke-width="1.8" stroke-linecap="round"></path></svg></div>
+      <div style="display: flex; flex-direction: column; gap: 2px; font-size: 15px; line-height: 1.45">
+        <b style="font-size: 17px; color: #5E3B5A" id="c-data">Domingo, 17/01/2027</b>
+        <div id="c-hora">às 15h</div>
+      </div>
+    </div>
+    <div style="display: flex; gap: 14px; align-items: flex-start">
+      <div style="width: 44px; height: 44px; flex: none; border-radius: 50%; background: #EFE6FA; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" viewBox="0 0 24 24" style="width: 22px; height: 22px"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z" fill="none" stroke="#7B5BA6" stroke-width="1.8"></path><circle cx="12" cy="10" r="2.5" fill="#7B5BA6"></circle></svg></div>
+      <div style="display: flex; flex-direction: column; gap: 2px; font-size: 15px; line-height: 1.45">
+        <b style="font-size: 17px; color: #5E3B5A" id="c-local">Espaço Prime</b>
+        <div id="c-end1">Rua Santo Antônio, 505</div>
+        <div id="c-end2">Triângulo</div>
+        <div id="c-end3">Três Rios – RJ</div>
+      </div>
+    </div>
+    <a id="mapa" href="#" target="_blank" rel="noopener" style="display: flex; align-items: center; justify-content: center; height: 48px; border-radius: 24px; background: #EFE6FA; color: #7B5BA6; font-weight: 700; text-decoration: none">Ver no mapa</a>
+  </section>
+  </section>
+
+
+  <section class="revela" style="margin: 36px 20px 0; text-align: center">
+    <h2 style="margin: 0 0 16px; font-family: 'Cormorant Garamond', serif; font-size: 26px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 10px"><svg aria-hidden="true" viewBox="0 0 44 24" style="width: 44px; height: 24px"><path d="M2 14C14 8 26 18 40 12" stroke="#7E9B62" stroke-width="1.4" fill="none" stroke-linecap="round"></path><use href="#aj-leaf" transform="translate(12 11) rotate(-30) scale(0.45)"></use><use href="#aj-fp" transform="translate(38 12) scale(0.5)"></use></svg>Faltam<svg aria-hidden="true" viewBox="0 0 44 24" style="width: 44px; height: 24px; transform: scaleX(-1)"><path d="M2 14C14 8 26 18 40 12" stroke="#7E9B62" stroke-width="1.4" fill="none" stroke-linecap="round"></path><use href="#aj-leaf" transform="translate(12 11) rotate(-30) scale(0.45)"></use><use href="#aj-fl" transform="translate(38 12) scale(0.5)"></use></svg></h2>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px">
+      <div style="padding: 14px 0; border-radius: 18px; background: #FCE9EF"><div style="font-family: 'Cormorant Garamond', serif; font-size: 32px; font-weight: 600; color: #C25C82" id="cd-d">33</div><div style="font-size: 12px">dias</div></div>
+      <div style="padding: 14px 0; border-radius: 18px; background: #EFE6FA"><div style="font-family: 'Cormorant Garamond', serif; font-size: 32px; font-weight: 600; color: #7B5BA6" id="cd-h">14</div><div style="font-size: 12px">horas</div></div>
+      <div style="padding: 14px 0; border-radius: 18px; background: #FDEDE5"><div style="font-family: 'Cormorant Garamond', serif; font-size: 32px; font-weight: 600; color: #D57B5E" id="cd-m">20</div><div style="font-size: 12px">min</div></div>
+      <div style="padding: 14px 0; border-radius: 18px; background: #FCE9EF"><div style="font-family: 'Cormorant Garamond', serif; font-size: 32px; font-weight: 600; color: #C25C82" id="cd-s">05</div><div style="font-size: 12px">seg</div></div>
+    </div>
+  </section>
+
+  
+
+  <p style="margin: 44px 32px 0; text-align: center; font-family: 'Parisienne', cursive; font-size: 30px; color: #C25C82" id="frase3">Torne esse jardim ainda mais lindo!</p><section style="margin: 40px 0 0; text-align: center">
+    <section id="rsvp-card" style="margin: 0 20px 40px; padding: 26px 20px; border-radius: 24px; background: #FFFFFF; box-shadow: 0 10px 26px rgba(194,92,130,0.12); text-align: center; display: flex; flex-direction: column; gap: 14px; position: relative">
+    <svg class="borb" aria-hidden="true" viewBox="0 0 40 32" style="position: absolute; left: 14px; top: -12px; width: 34px; height: 27px; transform: rotate(-14deg)"><use href="#aj-bf" width="40" height="32"></use></svg>
+    <svg aria-hidden="true" viewBox="0 0 60 44" style="position: absolute; right: -8px; bottom: -12px; width: 60px; height: 44px"><use href="#aj-leaf" transform="translate(36 30) rotate(-160) scale(0.9)"></use><use href="#aj-leaf" transform="translate(36 30) rotate(-60) scale(0.7)"></use><use href="#aj-rose" transform="translate(36 30) scale(0.8)"></use><use class="brilho" href="#aj-star" transform="translate(12 22) scale(0.6)"></use></svg>
+    <h2 style="margin: 0; font-family: 'Cormorant Garamond', serif; font-size: 26px; font-weight: 600; color: #5E3B5A">Você vem?</h2>
+    <div style="font-size: 14px; color: #6E4F6C"><span id="prazo-txt">Confirme sua presença até <b style="color: #C25C82" id="prazo">01/01/2027</b></span></div><div id="rsvp-feito" class="oculto"></div>
+    <button id="btn-vou" style="cursor: pointer; height: 54px; border-radius: 27px; border: 0; background: #C25C82; color: #FFFFFF; font-family: inherit; font-weight: 700; font-size: 16px">Eu vou!</button>
+    <button id="btn-nao" style="cursor: pointer; height: 54px; border-radius: 27px; border: 2px solid #C9B3EA; background: #FFFFFF; color: #7B5BA6; font-family: inherit; font-weight: 700; font-size: 16px">Não vou poder</button>
+  </section><h2 id="gal-tit" style="margin: 0 0 16px; font-family: 'Cormorant Garamond', serif; font-size: 26px; font-weight: 600">Nossa florzinha</h2>
+    <div class="galeria" id="galeria" style="display: flex; gap: 16px; padding: 10px 20px 14px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch"></div>
+  </section>
+
+  <section id="mural" style="margin: 40px 20px 0; padding: 24px 20px; border-radius: 24px; background: #FCE9EF; display: flex; flex-direction: column; gap: 12px; position: relative">
+    <svg aria-hidden="true" viewBox="0 0 64 44" style="position: absolute; left: -10px; top: -16px; width: 64px; height: 44px"><use href="#aj-leaf" transform="translate(30 22) rotate(-30) scale(0.8)"></use><use href="#aj-leaf" transform="translate(28 22) rotate(200) scale(0.7)"></use><use href="#aj-fl" transform="translate(28 22)"></use><use href="#aj-fp" transform="translate(12 32) scale(0.6)"></use></svg>
+    <svg class="borb" aria-hidden="true" viewBox="0 0 40 32" style="position: absolute; right: 12px; top: -14px; width: 30px; height: 24px; transform: rotate(16deg)"><use href="#aj-bf" width="40" height="32"></use></svg>
+    <h2 style="margin: 0; font-family: 'Cormorant Garamond', serif; font-size: 26px; font-weight: 600; text-align: center">Recadinhos para a Alice</h2>
+    <div class="galeria" id="recados-lista" style="display: flex; gap: 12px; margin: 0 -20px 8px; padding: 12px 20px 10px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; scroll-snap-type: x mandatory"></div>
+    <label style="font-size: 13px; font-weight: 700" for="a-nome">Seu nome</label>
+    <input id="a-nome" maxlength="80" autocomplete="name" style="height: 46px; border-radius: 14px; border: 1.5px solid #F4C3D1; padding: 0 14px; font-family: inherit; font-size: 15px; background: #FFFFFF">
+    <label style="font-size: 13px; font-weight: 700" for="a-msg">Seu recado</label>
+    <textarea id="a-msg" maxlength="300" style="height: 90px; border-radius: 14px; border: 1.5px solid #F4C3D1; padding: 12px 14px; font-family: inherit; font-size: 15px; background: #FFFFFF; resize: none"></textarea>
+    <button id="btn-recado" style="cursor: pointer; height: 48px; border-radius: 24px; border: 0; background: #7B5BA6; color: #FFFFFF; font-family: inherit; font-weight: 700; font-size: 15px">Deixar recado</button>
+    <div id="recado-msg" style="font-size: 13px; color: #8A6A88; text-align: center" role="status">Deixe o seu recadinho também!</div>
+  </section>
+
+  
+
+  
+
+  <svg aria-hidden="true" viewBox="0 0 120 24" style="display: block; margin: 40px auto 0; width: 120px; height: 24px"><path d="M4 14C24 6 40 20 60 12C80 4 96 20 116 12" stroke="#7E9B62" stroke-width="1.4" fill="none" stroke-linecap="round"></path><use href="#aj-leaf" transform="translate(22 10) rotate(-30) scale(0.45)"></use><use href="#aj-leaf" transform="translate(84 14) rotate(30) scale(0.45)"></use><use href="#aj-fp" transform="translate(60 12) scale(0.7)"></use><use class="brilho" href="#aj-star" transform="translate(8 14) scale(0.5)"></use><use class="brilho" href="#aj-star" transform="translate(112 12) scale(0.5)"></use></svg>
+  <div style="margin-top: 6px; text-align: center; font-family: 'Parisienne', cursive; font-size: 28px; color: #C25C82" id="assinatura">Com amor, Alice</div>
+
+</div>
+</div>
+</main>
+
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="m-tit">
+  <div class="folha">
+    <button class="fechar" id="m-fechar" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <form id="f-vou" class="oculto" novalidate>
+      <h3 id="m-tit">Que alegria! 🌸</h3>
+      <p class="sub">Conte pra gente quem vem ao jardim da Alice.</p>
+      <label for="v-nome">Seu nome</label>
+      <input id="v-nome" list="lista-nomes" maxlength="80" autocomplete="name" required>
+      <datalist id="lista-nomes"></datalist>
+      <div class="erro" id="v-erro" role="alert"></div>
+      <div id="v-acomp-box">
+        <label id="v-acomp-lbl">Quantas pessoas vêm com você?</label>
+        <div class="contador" role="group" aria-labelledby="v-acomp-lbl">
+          <button type="button" id="v-menos" aria-label="Menos um acompanhante">−</button>
+          <output id="v-acomp" aria-live="polite">0</output>
+          <button type="button" id="v-mais" aria-label="Mais um acompanhante">+</button>
+        </div>
+        <div id="v-nomes-box" class="oculto">
+          <label for="v-nomes">Nome dos acompanhantes (opcional)</label>
+          <textarea id="v-nomes" maxlength="300" placeholder="Ex.: Pedro, Maria (3 anos)"></textarea>
+        </div>
+      </div>
+      <button class="bt" type="submit" id="v-ok">Confirmar presença</button>
+    </form>
+    <form id="f-nao" class="oculto" novalidate>
+      <h3>Que pena! 🍂</h3>
+      <p class="sub">Vamos sentir sua falta no jardim.</p>
+      <label for="n-nome">Seu nome</label>
+      <input id="n-nome" maxlength="80" autocomplete="name" required>
+      <div class="erro" id="n-erro" role="alert"></div>
+      <label for="n-msg">Quer deixar um recadinho para a Alice? (opcional)</label>
+      <textarea id="n-msg" maxlength="300"></textarea>
+      <button class="bt lil" type="submit" id="n-ok">Enviar resposta</button>
+    </form>
+    <div id="f-fim" class="obrigado oculto" aria-live="polite">
+      <div class="script">Obrigado!</div>
+      <p id="fim-txt"></p>
+      <button class="bt" type="button" id="fim-ok">Voltar ao convite</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== encaixe do portal e da página na tela ===== */
+const mold=document.getElementById('moldura'),pz=document.getElementById('pagina-zoom');
+function ajusta(){
+  const k=Math.min(innerWidth/390,innerHeight/844);mold.style.transform='scale('+k+')';
+  pz.style.zoom=(Math.min(innerWidth,460)/390).toFixed(4);
+}
+addEventListener('resize',ajusta);ajusta();
+
+/* ===== portas do portão ===== */
+const enfeite=l=>`<svg viewBox="0 0 139 377" width="139" height="377" aria-hidden="true">
+<path d="M${l?18:121} 360V120M${l?40:99} 360V70M${l?70:69} 360V45M${l?100:39} 360V60" stroke="#E7CDA0" stroke-width="1.5"/>
+<g transform="translate(${l?122:17} 200)"><circle r="7" fill="#D9B46A"/><circle r="3" fill="#FFF6F8"/></g>
+<use href="#mp-peony" transform="translate(70 170) scale(1.3)"/><use href="#mp-leaf" transform="translate(70 178) rotate(${l?150:30}) scale(.7)"/>
+<use href="#mp-leaf" transform="translate(66 166) rotate(${l?-140:-40}) scale(.6)"/><use href="#mp-rose" transform="translate(${l?40:99} 280) scale(.8)"/>
+<use href="#mp-fl" transform="translate(${l?100:39} 300) scale(.7)"/><use href="#mp-bud" transform="translate(70 250) scale(.9)"/>
+<use href="#mp-fc" transform="translate(${l?44:95} 90) scale(.7)"/></svg>`;
+document.querySelector('.porta.esq').innerHTML=enfeite(1);
+document.querySelector('.porta.dir').innerHTML=enfeite(0);
+const luz=document.createElement('div');luz.className='luz';document.getElementById('janela').appendChild(luz);
+
+/* ===== pétalas e borboletas ===== */
+const reduz=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const CORES=['#F4A7B9','#F9C9D6','#C9B3EA','#F5B49B','#FBD3DE'];
+let ritmo=1400;
+function petala(){
+  if(document.hidden||reduz)return;
+  const p=document.createElement('div');p.className='petala';
+  const c=CORES[Math.random()*CORES.length|0],t=10+Math.random()*10;
+  p.innerHTML=`<svg width="${t}" height="${t*1.3}" viewBox="0 0 10 13" aria-hidden="true"><path d="M5 0C9 3 10 9 5 13C0 9 1 3 5 0Z" fill="${c}"/></svg>`;
+  p.style.left=(Math.random()*100)+'vw';
+  p.style.setProperty('--dx',(Math.random()*80-40)+'px');p.style.setProperty('--r',(Math.random()*720-360)+'deg');
+  const d=7+Math.random()*6;p.style.animationDuration=d+'s';
+  document.body.appendChild(p);setTimeout(()=>p.remove(),d*1000+100);
+}
+(function loop(){petala();setTimeout(loop,ritmo*(0.6+Math.random()*0.8));})();
+const BORB=[['#C9B3EA','#F4A7B9','#9C7CCB'],['#F4A7B9','#F5B49B','#D9708F'],['#9DC9EE','#C9B3EA','#7B9CC4'],['#FBD3DE','#C9B3EA','#C25C82']];
+function borboleta(x,y){
+  if(reduz)return;
+  const [a,b,s]=BORB[Math.random()*BORB.length|0];
+  const v=document.createElement('div');v.className='voo';
+  v.innerHTML=`<svg viewBox="0 0 40 32" aria-hidden="true"><path d="M20 15C16 6 9 1 4 3C0 5 1 12 5 15C9 18 15 17 20 15Z" fill="${a}" stroke="${s}" stroke-width=".7"/><path d="M20 15C24 6 31 1 36 3C40 5 39 12 35 15C31 18 25 17 20 15Z" fill="${a}" stroke="${s}" stroke-width=".7"/><path d="M20 16C15 17 8 19 7 24C6 29 12 30 15 27C18 24 19 20 20 16Z" fill="${b}" stroke="${s}" stroke-width=".7"/><path d="M20 16C25 17 32 19 33 24C34 29 28 30 25 27C22 24 21 20 20 16Z" fill="${b}" stroke="${s}" stroke-width=".7"/><ellipse cx="20" cy="17" rx="1.3" ry="7" fill="#5E3B5A"/></svg>`;
+  v.style.left=(x-17+Math.random()*60-30)+'px';v.style.top=(y+Math.random()*60-30)+'px';
+  const ang=-Math.PI/2+(Math.random()-.5)*2.4,dist=240+Math.random()*220;
+  v.style.setProperty('--vx',Math.cos(ang)*dist+'px');v.style.setProperty('--vy',Math.sin(ang)*dist+'px');
+  v.style.animationDuration=(2.6+Math.random()*1.6)+'s';
+  document.body.appendChild(v);setTimeout(()=>v.remove(),4500);
+}
+function revoada(n,x,y){for(let i=0;i<n;i++)setTimeout(()=>borboleta(x,y),i*150);}
+
+/* ===== caixinha de música (melodia original) ===== */
+let ctx,mestre,tocando=false,proxNota=0,passo=0,timer,musicaPermitida=true;
+const N=n=>440*Math.pow(2,(n-69)/12);
+const C5=72,D5=74,E5=76,F5=77,G5=79,A5=81,B5=83,C6=84,D6=86,E6=88;
+const MEL=[[E5,1],[G5,1],[C6,1],[B5,1],[G5,1],[E5,1],[A5,1],[F5,1],[D5,1],[G5,2],[0,1],
+ [E5,1],[G5,1],[C6,1],[D6,1],[C6,1],[B5,1],[A5,1],[G5,1],[F5,1],[E5,2],[0,1],
+ [G5,1],[A5,1],[G5,1],[E6,1],[D6,1],[C6,1],[A5,1],[C6,1],[A5,1],[G5,2],[0,1],
+ [E5,1],[F5,1],[G5,1],[A5,1],[B5,1],[D6,1],[C6,3]];
+const POS=[];{let p=0;MEL.forEach(m=>{POS.push(p);p+=m[1];});}
+const BAIXO=[48,43,41,43,48,43,41,48,45,41,43,48,48,43,41,48];
+function sino(t,f,v,dur){
+  [[1,1],[2,.35],[3.01,.12]].forEach(([m,g])=>{
+    const o=ctx.createOscillator(),e=ctx.createGain();o.type='sine';o.frequency.value=f*m;
+    e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v*g,t+.005);e.gain.exponentialRampToValueAtTime(.0001,t+dur*(m===1?1:.5));
+    o.connect(e);e.connect(mestre);o.start(t);o.stop(t+dur+.1);
+  });
+}
+function agenda(){
+  const bat=60/104;
+  while(proxNota<ctx.currentTime+.3){
+    const i=passo%MEL.length,[n,d]=MEL[i];
+    if(n)sino(proxNota,N(n),.22,2.2);
+    if(POS[i]%3===0)sino(proxNota,N(BAIXO[(POS[i]/3|0)%BAIXO.length]),.16,2.8);
+    proxNota+=d*bat;passo++;
+  }
+}
+function ligaSom(){
+  if(!musicaPermitida)return;
+  if(!ctx){
+    ctx=new (window.AudioContext||window.webkitAudioContext)();mestre=ctx.createGain();mestre.gain.value=.55;
+    const c=ctx.createConvolver(),len=ctx.sampleRate*2.2,buf=ctx.createBuffer(2,len,ctx.sampleRate);
+    for(let ch=0;ch<2;ch++){const d=buf.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.5);}
+    c.buffer=buf;const seco=ctx.createGain(),mol=ctx.createGain();seco.gain.value=.75;mol.gain.value=.35;
+    mestre.connect(seco);seco.connect(ctx.destination);mestre.connect(c);c.connect(mol);mol.connect(ctx.destination);
+  }
+  ctx.resume();if(tocando)return;tocando=true;proxNota=ctx.currentTime+.1;timer=setInterval(agenda,80);marcaSom();
+}
+function desligaSom(){tocando=false;clearInterval(timer);if(ctx)ctx.suspend();marcaSom();}
+function marcaSom(){const b=document.getElementById('som');b.classList.toggle('on',tocando);b.setAttribute('aria-pressed',tocando);b.setAttribute('aria-label',tocando?'Desligar música':'Ligar música');}
+document.getElementById('som').addEventListener('click',()=>{if(tocando)desligaSom();else{musicaPermitida=true;ligaSom();}});
+document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hidden)ctx.suspend();else if(tocando)ctx.resume();});
+
+/* ===== abrir o portão e entrar ===== */
+let estado=0;
+const btn=document.getElementById('abrir'),txt=document.getElementById('abrir-txt'),portal=document.getElementById('portal');
+btn.addEventListener('click',()=>{
+  if(estado===0){
+    estado=1;ligaSom();portal.classList.add('aberto');
+    ritmo=260;setTimeout(()=>ritmo=1100,4000);
+    const r=document.getElementById('janela').getBoundingClientRect();
+    setTimeout(()=>revoada(9,r.left+r.width/2,r.top+r.height*.6),900);
+    btn.style.animation='none';btn.style.opacity='.6';
+    setTimeout(()=>{txt.textContent='Entrar no Jardim';btn.style.opacity='1';btn.style.animation='';estado=2;},2600);
+  }else if(estado===2){entrar();}
+});
+function entrar(){
+  estado=3;
+  const pg=document.getElementById('pagina');pg.classList.remove('oculto');window.scrollTo(0,0);
+  portal.classList.add('saindo');setTimeout(()=>portal.classList.add('oculto'),1200);
+  ritmo=2200;observa();
+  history.replaceState(null,'','#jardim');
+}
+if(location.hash==='#jardim'){portal.classList.add('oculto');document.getElementById('pagina').classList.remove('oculto');ritmo=2200;musicaPermitida=false;}
+
+/* revelar ao rolar */
+function observa(){
+  const els=[...document.querySelectorAll('#pg>section,#pg>p,.revela')].filter(e=>e.getBoundingClientRect().top>innerHeight*.85);
+  if(!('IntersectionObserver' in window)||reduz)return;
+  els.forEach(e=>e.classList.add('esconde'));
+  const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.remove('esconde');io.unobserve(x.target);}}),{rootMargin:'0px 0px -8% 0px'});
+  els.forEach(e=>io.observe(e));
+}
+if(location.hash==='#jardim')observa();
+</script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, getDoc, onSnapshot, collection, query, where, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const app = initializeApp({
+  apiKey: "AIzaSyAEJB0Wn2P1J3gPD2un_JALpyM_PMeBCc4",
+  authDomain: "jardim-da-alice-cef5d.firebaseapp.com",
+  projectId: "jardim-da-alice-cef5d",
+  storageBucket: "jardim-da-alice-cef5d.firebasestorage.app",
+  messagingSenderId: "802911239892",
+  appId: "1:802911239892:web:3229209020ef454d454541"
+});
+const db = getFirestore(app);
+const $ = id => document.getElementById(id);
+const txt = (id, v) => { const e = $(id); if (e && v != null && v !== "") e.textContent = v; };
+const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+const ts = d => d?.toMillis ? d.toMillis() : 0;
+
+let cfg = null, nomes = [];
+const fotoCache = new Map();
+async function foto(id) {
+  if (!id) return null;
+  if (fotoCache.has(id)) return fotoCache.get(id);
+  const p = getDoc(doc(db, "fotos", id)).then(s => s.exists() ? s.data().img : null).catch(() => null);
+  fotoCache.set(id, p); return p;
+}
+
+/* ---------- textos e fotos ---------- */
+function fmtData(dh) {
+  const d = new Date(dh); if (isNaN(d)) return "";
+  return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" });
+}
+function prazoFechado() {
+  if (!cfg) return false;
+  if (cfg.confirmacaoAtiva === false) return true;
+  return !!(cfg.usarPrazo && cfg.prazo && new Date() > new Date(cfg.prazo + "T23:59:59"));
+}
+async function aplicar() {
+  const c = cfg;
+  const idade = String(c.idade || "1 aninho").trim().split(/\s+/);
+  txt("idade-n", idade[0]); txt("idade-t", idade.slice(1).join(" "));
+  txt("d-dia", c.diaSemana); txt("d-data", c.dataTexto); txt("d-hora", c.horaTexto);
+  txt("frase1", c.frase1 ? "“" + c.frase1.replace(/^[“"]|[”"]$/g, "") + "”" : "");
+  txt("frase2", c.frase2); txt("frase3", c.frase3); txt("assinatura", c.assinatura);
+  txt("c-data", [c.diaSemana, fmtData(c.dataHora)].filter(Boolean).join(", "));
+  txt("c-hora", c.horaTexto);
+  txt("c-local", c.localNome); txt("c-end1", c.end1); txt("c-end2", c.end2); txt("c-end3", c.end3);
+  const end = [c.localNome, c.end1, c.end2, c.end3].filter(Boolean).join(", ");
+  $("mapa").href = /^https:\/\//i.test(c.mapaUrl || "") ? c.mapaUrl : "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(end);
+  if (c.prazo) { const [a, m, d] = c.prazo.split("-"); txt("prazo", `${d}/${m}/${a}`); }
+  $("prazo-txt").classList.toggle("oculto", !c.usarPrazo);
+  $("mural").classList.toggle("oculto", c.muralAtivo === false);
+  if (c.musicaAtiva === false) { musicaPermitida = false; desligaSom(); $("som").classList.add("oculto"); }
+  else { $("som").classList.remove("oculto"); if (!musicaPermitida && location.hash !== "#jardim") musicaPermitida = true; }
+  pintarRsvp();
+  const [pri, por] = await Promise.all([foto(c.fotoPrincipal), foto(c.fotoPortal || c.fotoPrincipal)]);
+  if (pri) $("hero-foto").src = pri;
+  if (por) $("foto").src = por;
+  const gal = (c.galeria || []);
+  const imgs = await Promise.all(gal.map(foto));
+  const BORDAS = ["#F4A7B9", "#C9B3EA", "#F5B49B"];
+  const g = $("galeria"); g.textContent = "";
+  imgs.forEach((src, i) => {
+    if (!src) return;
+    const w = document.createElement("div"); w.style.cssText = "flex: none; position: relative";
+    w.innerHTML = `<div style="width: 200px; height: 260px; border-radius: 100px 100px 16px 16px; border: 3px solid ${BORDAS[i % 3]}; overflow: hidden"><img alt="Foto da Alice" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; display: block"></div>`;
+    w.querySelector("img").src = src; g.appendChild(w);
+  });
+  const temGal = g.children.length > 0;
+  g.classList.toggle("oculto", !temGal); $("gal-tit").classList.toggle("oculto", !temGal);
+}
+/* galeria inicial (antes do banco responder) */
+(function galLocal() {
+  const g = $("galeria"); const B = ["#F4A7B9", "#C9B3EA", "#F5B49B"];
+  ["alice-jardim", "alice-estudio", "alice-arco"].forEach((n, i) => {
+    const w = document.createElement("div"); w.style.cssText = "flex: none; position: relative";
+    w.innerHTML = `<div style="width: 200px; height: 260px; border-radius: 100px 100px 16px 16px; border: 3px solid ${B[i]}; overflow: hidden"><img src="fotos/${n}.jpg" alt="Foto da Alice" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; display: block"></div>`;
+    g.appendChild(w);
+  });
+})();
+onSnapshot(doc(db, "config", "festa"), s => { if (s.exists()) { cfg = s.data(); aplicar(); } });
+onSnapshot(doc(db, "config", "nomes"), s => {
+  nomes = s.exists() ? (s.data().nomes || []) : [];
+  const dl = $("lista-nomes"); dl.textContent = "";
+  if (cfg?.listaFechada) nomes.forEach(n => { const o = document.createElement("option"); o.value = n; dl.appendChild(o); });
+}, () => {});
+
+/* ---------- contagem regressiva ---------- */
+function conta() {
+  const alvo = new Date(cfg?.dataHora || "2027-01-17T15:00");
+  let ms = alvo - new Date();
+  if (ms <= 0) { ["cd-d", "cd-h", "cd-m", "cd-s"].forEach(i => txt(i, "00")); return; }
+  const d = Math.floor(ms / 864e5); ms -= d * 864e5;
+  const h = Math.floor(ms / 36e5); ms -= h * 36e5;
+  const m = Math.floor(ms / 6e4); const s = Math.floor((ms - m * 6e4) / 1000);
+  const z = n => String(n).padStart(2, "0");
+  txt("cd-d", String(d)); txt("cd-h", z(h)); txt("cd-m", z(m)); txt("cd-s", z(s));
+}
+conta(); setInterval(conta, 1000);
+
+/* ---------- recados ---------- */
+const CARINHO = ["alice", "amor", "deus", "abencoe", "abencoa", "bencao", "bencaos", "parabens", "feliz", "felicidade", "saude", "princesa", "florzinha", "flor", "linda", "luz", "carinho", "vida", "sonho", "ilumine", "proteja", "alegria", "sorriso", "anjo", "presente", "aninho", "familia", "orgulho", "crescer", "cresca"];
+function relevancia(r) {
+  const t = String(r.texto || "").trim(), n = norm(t); let s = 0;
+  if (t.length < 8) s -= 6;
+  s += Math.min(t.length, 220) / 22;
+  const pal = new Set(n.split(" ")); let k = 0; for (const p of CARINHO) if (pal.has(p)) k++;
+  s += Math.min(k, 5) * 2.5;
+  if (/https?:\/\/|www\./i.test(t)) s -= 25;
+  const l = t.replace(/[^A-Za-zÀ-ú]/g, "");
+  if (l.length > 10 && l.replace(/[^A-ZÀ-Ý]/g, "").length / l.length > 0.6) s -= 3;
+  if (/(.)\1{4,}/.test(n) || /(k|ha|rs){4,}/.test(n)) s -= 2;
+  return s;
+}
+let recados = [];
+function pintarRecados() {
+  const qtd = Math.max(0, Number(cfg?.recadosQtd ?? 6));
+  const fix = recados.filter(r => r.modo === "fixado").sort((a, b) => ts(b.criadoEm) - ts(a.criadoEm));
+  const aut = recados.filter(r => r.modo !== "fixado").map(r => ({ ...r, _s: relevancia(r) })).filter(r => r._s >= 2).sort((a, b) => b._s - a._s || ts(b.criadoEm) - ts(a.criadoEm));
+  const vis = [...fix, ...aut].slice(0, Math.max(qtd, fix.length));
+  const L = $("recados-lista"); L.textContent = "";
+  const COR = ["#C25C82", "#7B5BA6"];
+  vis.forEach((r, i) => {
+    const f = document.createElement("figure");
+    f.style.cssText = `margin: 0; flex: none; width: 240px; box-sizing: border-box; scroll-snap-align: center; position: relative; padding: 16px 16px 14px; border-radius: 18px; background: #FFFFFF; box-shadow: 0 6px 16px rgba(194,92,130,0.10); display: flex; flex-direction: column; gap: 8px`;
+    f.innerHTML = `<svg aria-hidden="true" viewBox="0 0 30 30" style="position: absolute; right: 14px; top: -8px; width: 26px; height: 26px"><use href="#aj-${["rose", "fl", "fp"][i % 3]}" transform="translate(15 15) scale(0.9)"></use></svg><blockquote style="margin: 0; font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 18px; line-height: 1.35; color: #5E3B5A"></blockquote><figcaption style="font-size: 13px; font-weight: 700; color: ${COR[i % 2]}"></figcaption>`;
+    f.querySelector("blockquote").textContent = "“" + r.texto + "”";
+    f.querySelector("figcaption").textContent = r.nome;
+    L.appendChild(f);
+  });
+}
+onSnapshot(query(collection(db, "recados"), where("modo", "in", ["auto", "fixado"])), s => { recados = s.docs.map(d => ({ id: d.id, ...d.data() })); pintarRecados(); }, e => console.warn("recados", e.code));
+$("btn-recado").addEventListener("click", async () => {
+  const nome = $("a-nome").value.trim(), texto = $("a-msg").value.trim(), msg = $("recado-msg");
+  if (!nome || !texto) { msg.textContent = "Escreva seu nome e o recado 💕"; msg.style.color = "#B4434F"; return; }
+  $("btn-recado").disabled = true;
+  try {
+    await addDoc(collection(db, "recados"), { nome, texto, modo: "auto", criadoEm: serverTimestamp() });
+    $("a-msg").value = ""; msg.style.color = "#7B5BA6"; msg.textContent = "Recado enviado! A Alice agradece 💕";
+    const r = $("btn-recado").getBoundingClientRect(); revoada(5, r.left + r.width / 2, r.top);
+  } catch (e) { msg.style.color = "#B4434F"; msg.textContent = "Não consegui enviar. Verifique a internet e tente de novo."; }
+  finally { $("btn-recado").disabled = false; }
+});
+
+/* ---------- confirmação de presença ---------- */
+const CHAVE = "alice-resposta";
+function lerResp() { try { return JSON.parse(localStorage.getItem(CHAVE) || "null"); } catch { return null; } }
+function pintarRsvp() {
+  const fech = prazoFechado(), r = lerResp(), f = $("rsvp-feito");
+  $("btn-vou").classList.toggle("oculto", fech); $("btn-nao").classList.toggle("oculto", fech);
+  if (fech) { f.classList.remove("oculto"); f.style.cssText = "font-size:15px;line-height:1.5;color:#7A5A77"; f.textContent = "As confirmações foram encerradas. Para qualquer coisa, fale direto com a família 💕"; return; }
+  if (r) {
+    f.classList.remove("oculto"); f.style.cssText = "font-size:15px;line-height:1.5;font-weight:700;color:" + (r.vai ? "#2E7D5B" : "#7B5BA6");
+    f.textContent = r.vai ? `Presença confirmada, ${r.nome.split(" ")[0]}! 🌸 Se mudar algo, é só responder de novo.` : `Resposta enviada, ${r.nome.split(" ")[0]}. Se mudar de ideia, é só responder de novo.`;
+    $("btn-vou").textContent = r.vai ? "Mudar minha resposta" : "Agora eu vou!";
+  } else { f.classList.add("oculto"); $("btn-vou").textContent = "Eu vou!"; }
+}
+let acomp = 0;
+function setAcomp(n) { acomp = Math.max(0, Math.min(15, n)); $("v-acomp").textContent = acomp; $("v-nomes-box").classList.toggle("oculto", acomp === 0); }
+$("v-menos").onclick = () => setAcomp(acomp - 1); $("v-mais").onclick = () => setAcomp(acomp + 1);
+let ultimoFoco = null;
+function abrirModal(qual) {
+  ultimoFoco = document.activeElement;
+  ["f-vou", "f-nao", "f-fim"].forEach(i => $(i).classList.toggle("oculto", i !== qual));
+  const r = lerResp();
+  if (qual === "f-vou") { $("v-nome").value = r?.nome || ""; setAcomp(r?.vai ? r.acompanhantes || 0 : 0); $("v-nomes").value = r?.nomesAcomp || ""; $("v-acomp-box").classList.toggle("oculto", cfg?.acompanhantes === false); $("v-erro").textContent = ""; }
+  if (qual === "f-nao") { $("n-nome").value = r?.nome || ""; $("n-erro").textContent = ""; }
+  $("modal").classList.add("on"); document.body.style.overflow = "hidden";
+  setTimeout(() => { const el = $(qual).querySelector("input,button"); el && el.focus(); }, 350);
+}
+function fecharModal() { $("modal").classList.remove("on"); document.body.style.overflow = ""; ultimoFoco && ultimoFoco.focus && ultimoFoco.focus(); }
+$("btn-vou").onclick = () => abrirModal("f-vou");
+$("btn-nao").onclick = () => abrirModal("f-nao");
+$("m-fechar").onclick = fecharModal; $("fim-ok").onclick = fecharModal;
+$("modal").addEventListener("click", e => { if (e.target.id === "modal") fecharModal(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("modal").classList.contains("on")) fecharModal(); });
+function naLista(nome) { const k = norm(nome); return nomes.some(n => norm(n) === k); }
+async function enviar(dados, erroId, btnId, fim) {
+  if (prazoFechado()) { $(erroId).textContent = "As confirmações foram encerradas."; return; }
+  if (!dados.nome) { $(erroId).textContent = "Escreva seu nome 💕"; return; }
+  if (cfg?.listaFechada && !naLista(dados.nome)) { $(erroId).textContent = "Não encontramos esse nome na lista. Escolha o seu nome nas sugestões ou fale com a família."; return; }
+  $(btnId).disabled = true; $(erroId).textContent = "";
+  try {
+    await addDoc(collection(db, "rsvps"), { ...dados, criadoEm: serverTimestamp() });
+    try { localStorage.setItem(CHAVE, JSON.stringify(dados)); } catch {}
+    pintarRsvp(); fim();
+  } catch (e) { $(erroId).textContent = "Não consegui enviar. Verifique a internet e tente de novo."; }
+  finally { $(btnId).disabled = false; }
+}
+$("f-vou").addEventListener("submit", e => {
+  e.preventDefault();
+  const comAcomp = cfg?.acompanhantes !== false;
+  const d = { nome: $("v-nome").value.trim().slice(0, 80), vai: true, acompanhantes: comAcomp ? acomp : 0 };
+  const nm = $("v-nomes").value.trim(); if (comAcomp && acomp > 0 && nm) d.nomesAcomp = nm.slice(0, 300);
+  enviar(d, "v-erro", "v-ok", () => {
+    $("fim-txt").textContent = "Sua presença está confirmada. A Alice te espera no jardim! 🌸🦋";
+    abrirModal("f-fim"); ritmo = 250; setTimeout(() => ritmo = 2200, 3500); revoada(10, innerWidth / 2, innerHeight * .55);
+  });
+});
+$("f-nao").addEventListener("submit", e => {
+  e.preventDefault();
+  const nome = $("n-nome").value.trim().slice(0, 80), msg = $("n-msg").value.trim().slice(0, 300);
+  enviar({ nome, vai: false }, "n-erro", "n-ok", async () => {
+    if (msg) { try { await addDoc(collection(db, "recados"), { nome, texto: msg, modo: "auto", criadoEm: serverTimestamp() }); } catch {} $("n-msg").value = ""; }
+    $("fim-txt").textContent = "Obrigado por avisar! Vamos sentir sua falta 💕";
+    abrirModal("f-fim");
+  });
+});
+</script>
+</body>
+</html>
