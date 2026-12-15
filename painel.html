@@ -575,6 +575,19 @@ td.acs{white-space:nowrap;text-align:right}
   </div>
 </div>
 
+<div class="modal-fundo hide" id="m-conf" role="alertdialog" aria-modal="true" aria-labelledby="mc-t" aria-describedby="mc-x">
+  <div class="modal" style="max-width:400px;text-align:center">
+    <div id="mc-ic" style="width:56px;height:56px;border-radius:50%;margin:0 auto 12px;display:flex;align-items:center;justify-content:center"></div>
+    <h3 id="mc-t"></h3>
+    <p id="mc-x" style="margin:6px 0 0;color:var(--txt2);line-height:1.5"></p>
+    <input type="text" id="mc-in" class="hide" readonly style="margin-top:14px;text-align:center">
+    <div class="rod" style="justify-content:center">
+      <button type="button" class="btn borda" id="mc-nao">Cancelar</button>
+      <button type="button" class="btn" id="mc-sim">Confirmar</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-fundo hide" id="m-ios" role="dialog" aria-modal="true" aria-labelledby="m-ios-t">
   <div class="modal">
     <h3 id="m-ios-t">Colocar na tela inicial</h3>
@@ -643,7 +656,7 @@ function quando(ms) {
 function abrir(id) { $(id).classList.remove("hide"); }
 function fechar(id) { $(id).classList.add("hide"); }
 $$("[data-fechar]").forEach(b => b.addEventListener("click", () => b.closest(".modal-fundo").classList.add("hide")));
-$$(".modal-fundo").forEach(m => m.addEventListener("click", e => { if (e.target === m && m.id !== "m-corte" && m.id !== "m-mus") m.classList.add("hide"); }));
+$$(".modal-fundo").forEach(m => m.addEventListener("click", e => { if (e.target === m && m.id !== "m-corte" && m.id !== "m-mus") { if (m.id === "m-conf") $("#mc-nao").click(); else m.classList.add("hide"); } }));
 
 /* ---------------- relevância dos recados ---------------- */
 const CARINHO = ["alice", "amor", "deus", "abencoe", "abencoa", "bencao", "bencaos", "parabens", "feliz", "felicidade", "saude", "princesa", "florzinha", "flor", "linda", "luz", "carinho", "vida", "sonho", "ilumine", "proteja", "alegria", "sorriso", "anjo", "presente", "aninho", "familia", "orgulho", "crescer", "cresca"];
@@ -774,7 +787,9 @@ function irPara(sec) {
   $("#sec-nome").textContent = NOMES[sec];
   history.replaceState(null, "", "#" + sec);
   menu(false); window.scrollTo(0, 0);
-  if (sec === "convite" && !$("#prev-frame").src) $("#prev-frame").src = "./?previa=" + Date.now();
+  if (typeof pararPrev === "function") pararPrev();
+  if (sec === "convite") $("#prev-frame").src = "./?previa=" + Date.now();
+  else if ($("#prev-frame").src) $("#prev-frame").src = "about:blank";
 }
 $$(".nav-item").forEach(n => n.addEventListener("click", () => irPara(n.dataset.sec)));
 function menu(on) { $("#lateral").classList.toggle("aberta", on); $("#veu").classList.toggle("hide", !on); }
@@ -856,9 +871,8 @@ function pintarConvidados() {
   vz.textContent = L.length ? "Ninguém encontrado com esse filtro." : "Nenhum convidado ainda. Toque em \"Adicionar convidado\".";
   $$("[data-edc]").forEach(b => b.addEventListener("click", () => abrirConv(b.dataset.edc)));
   $$("[data-addfora]").forEach(b => b.addEventListener("click", async () => { const id = await addFora(b.dataset.addfora); if (id) abrirConv(id); }));
-  $$("[data-delr]").forEach(b => b.addEventListener("click", async () => {
-    if (!confirm("Apagar esta resposta? Isso não pode ser desfeito.")) return;
-    await deleteDoc(doc(db, "rsvps", b.dataset.delr)); aviso("Resposta apagada");
+  $$("[data-delr]").forEach(b => b.addEventListener("click", () => {
+    const r = rsvps.find(x => x.id === b.dataset.delr); if (r) excluirPessoa(r.nome, r.convidadoId || null);
   }));
 }
 $("#busca-conv").addEventListener("input", pintarConvidados);
@@ -895,10 +909,22 @@ $("#form-conv").addEventListener("submit", async e => {
   } else if (l?.r && l.r.origem === "painel") await deleteDoc(doc(db, "rsvps", l.r.id));
   fechar("#m-conv"); aviso("Convidado salvo");
 });
-$("#cv-excluir").addEventListener("click", async () => {
-  if (!convEd || !confirm("Excluir este convidado da lista?")) return;
-  await deleteDoc(doc(db, "convidados", convEd)); fechar("#m-conv"); aviso("Convidado excluído");
+$("#cv-excluir").addEventListener("click", () => {
+  const c = convidados.find(x => x.id === convEd); if (!c) return;
+  fechar("#m-conv"); excluirPessoa(c.nome, c.id);
 });
+async function excluirPessoa(nome, convId) {
+  const k = norm(nome);
+  const resp = rsvps.filter(r => (convId && r.convidadoId === convId) || norm(r.nome) === k);
+  const ok = await confirmar({ titulo: "Excluir " + nome + "?", texto: "Sai da lista de convidados" + (resp.length ? " junto com a resposta" + (resp.length > 1 ? "s" : "") + " dessa pessoa" : "") + ". Isso não pode ser desfeito." });
+  if (!ok) return;
+  const bt = writeBatch(db);
+  if (convId) bt.delete(doc(db, "convidados", convId));
+  resp.forEach(r => bt.delete(doc(db, "rsvps", r.id)));
+  convidados = convidados.filter(c => c.id !== convId); rsvps = rsvps.filter(r => !resp.includes(r)); pintarTudo();
+  bt.commit().catch(() => aviso("Não consegui excluir. Verifique a internet."));
+  aviso(nome + " foi excluído(a)");
+}
 async function addFora(rid) {
   const r = rsvps.find(x => x.id === rid); if (!r) return;
   const ref = doc(collection(db, "convidados"));
@@ -1022,8 +1048,9 @@ $("#form-rec").addEventListener("submit", async e => {
   fechar("#m-rec"); aviso("Recado salvo");
 });
 $("#rc-excluir").addEventListener("click", async () => {
-  if (!recEd || !confirm("Excluir este recado? Isso não pode ser desfeito.")) return;
-  await deleteDoc(doc(db, "recados", recEd)); fechar("#m-rec"); aviso("Recado excluído");
+  const id = recEd; if (!id) return; fechar("#m-rec");
+  if (!(await confirmar({ titulo: "Excluir este recado?", texto: "Ele some do painel e do convite. Isso não pode ser desfeito." }))) { abrir("#m-rec"); return; }
+  deleteDoc(doc(db, "recados", id)).catch(() => aviso("Não consegui excluir. Verifique a internet.")); aviso("Recado excluído");
 });
 
 /* ---------------- fotos ---------------- */
@@ -1072,7 +1099,7 @@ function pintarFotos() {
     aviso("Foto ajustada");
   }));
   $$("[data-del]").forEach(b => b.addEventListener("click", async () => {
-    if (!confirm("Excluir esta foto? Isso não pode ser desfeito.")) return;
+    if (!(await confirmar({ titulo: "Excluir esta foto?", texto: "Ela sai do painel e do convite. Isso não pode ser desfeito." }))) return;
     const id = b.dataset.del;
     const upd = { galeria: (cfg.galeria || []).filter(x => x !== id) };
     if (cfg.fotoPrincipal === id) upd.fotoPrincipal = null;
@@ -1082,7 +1109,25 @@ function pintarFotos() {
     aviso("Foto excluída");
   }));
 }
-function salvarCfg(d, msg) { const p = setDoc(doc(db, "config", "festa"), { ...d, atualizadoEm: serverTimestamp() }, { merge: true }); if (msg) aviso(msg); return p; }
+function salvarCfg(d, msg) {
+  const dados = { ...d, atualizadoEm: serverTimestamp() };
+  const p = setDoc(doc(db, "config", "festa"), dados, { mergeFields: Object.keys(dados) });
+  if (msg) aviso(msg); return p;
+}
+const IC_LIXO = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#B4434F" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>';
+const IC_LINK = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#7B5BA6" stroke-width="2"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>';
+function confirmar({ titulo, texto, ok = "Excluir", perigo = true, campo = null }) {
+  return new Promise(res => {
+    $("#mc-t").textContent = titulo; $("#mc-x").textContent = texto || "";
+    $("#mc-ic").innerHTML = perigo ? IC_LIXO : IC_LINK; $("#mc-ic").style.background = perigo ? "var(--nao-cl)" : "var(--lilas-cl)";
+    const inp = $("#mc-in"); inp.classList.toggle("hide", campo == null); if (campo != null) inp.value = campo;
+    const sim = $("#mc-sim"), nao = $("#mc-nao");
+    sim.textContent = ok; sim.className = "btn" + (perigo ? " perigo" : ""); nao.classList.toggle("hide", !perigo);
+    const fim = v => { fechar("#m-conf"); sim.onclick = nao.onclick = null; res(v); };
+    sim.onclick = () => fim(true); nao.onclick = () => fim(false);
+    abrir("#m-conf"); setTimeout(() => { if (campo != null) { inp.focus(); inp.select(); } else sim.focus(); }, 60);
+  });
+}
 
 function carregarImg(src) { return new Promise((ok, err) => { const i = new Image(); i.onload = () => ok(i); i.onerror = err; i.src = src; }); }
 function lerArquivo(f) { return new Promise((ok, err) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = err; r.readAsDataURL(f); }); }
@@ -1215,7 +1260,7 @@ $("#btn-enviar").addEventListener("click", async () => {
   window.open("https://wa.me/?text=" + encodeURIComponent(texto), "_blank", "noopener");
 });
 $("#btn-copiar").addEventListener("click", async () => {
-  try { await navigator.clipboard.writeText(URL_CONVITE); aviso("Link copiado"); } catch { prompt("Copie o link:", URL_CONVITE); }
+  try { await navigator.clipboard.writeText(URL_CONVITE); aviso("Link copiado"); } catch { confirmar({ titulo: "Link do convite", texto: "Toque no link, segure e escolha Copiar.", ok: "Fechar", perigo: false, campo: URL_CONVITE }); }
 });
 
 /* ---------------- músicas ---------------- */
@@ -1249,7 +1294,7 @@ function pintarMusicas() {
   $$("[data-usar]").forEach(b => b.addEventListener("click", () => { pararPrev(); salvarCfg({ musica: { id: b.dataset.usar } }, "Música do convite trocada"); }));
   $$("[data-trecho]").forEach(b => b.addEventListener("click", () => ajustarTrecho(b.dataset.trecho)));
   $$("[data-delmus]").forEach(b => b.addEventListener("click", async () => {
-    const m = musEnviadas.find(x => x.id === b.dataset.delmus); if (!m || !confirm(`Excluir "${m.nome}"? Isso não pode ser desfeito.`)) return;
+    const m = musEnviadas.find(x => x.id === b.dataset.delmus); if (!m || !(await confirmar({ titulo: `Excluir "${m.nome}"?`, texto: "A música sai da biblioteca. Isso não pode ser desfeito." }))) return;
     if (musCfg().id === m.id) await salvarCfg({ musica: { id: "caixinha" } });
     const bt = writeBatch(db); for (let i = 0; i < (m.partes || 0); i++) bt.delete(doc(db, "musicasPartes", m.id + "_" + i)); bt.delete(doc(db, "musicas", m.id)); await bt.commit();
     aviso("Música excluída");
