@@ -271,7 +271,7 @@ td.acs{white-space:nowrap;text-align:right}
           <div><h2>Lista de convidados</h2><p>Quem você convidou e quem já respondeu.</p></div>
           <div class="acoes">
             <button class="btn" id="btn-add-conv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>Adicionar convidado</button>
-            <button class="btn sec" id="btn-baixar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Baixar lista</button>
+            <button class="btn sec" id="btn-baixar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Baixar lista (PDF)</button>
           </div>
         </div>
         <div class="card">
@@ -381,7 +381,7 @@ td.acs{white-space:nowrap;text-align:right}
         </div>
         <div class="card">
           <h3>Mensagem de envio</h3>
-          <div class="campo"><label for="c-msgEnvio">Texto que vai junto com o link no WhatsApp</label><textarea id="c-msgEnvio" maxlength="400"></textarea></div>
+          <div class="campo"><label for="c-msgEnvio">Texto que vai junto com o link no WhatsApp</label><textarea id="c-msgEnvio" maxlength="600" style="min-height:220px"></textarea><span class="ajuda">O link do convite entra sozinho no final. *Asteriscos* deixam o texto em negrito no WhatsApp.</span></div>
           <button class="btn" id="btn-salvar-msg">Salvar mensagem</button>
         </div>
       </section>
@@ -489,8 +489,9 @@ const PADRAO = {
   confirmacaoAtiva: true, usarPrazo: true, prazo: "2027-01-01",
   listaFechada: false, acompanhantes: true, muralAtivo: true, musicaAtiva: true,
   recadosQtd: 6, fotoPrincipal: null, galeria: [],
-  msgEnvio: "🌸 Você foi convidado(a) para o Jardim Encantado da Alice! Toque no link para abrir o convite:"
+  msgEnvio: "🌸🦋 *Jardim Encantado da Alice* 🦋🌸\n\nUma linda história Deus já havia escrito… e com a flor mais linda do nosso jardim, Ele nos abençoou. 💕\n\nNossa Alice vai completar *1 aninho* e a gente quer muito você nessa celebração!\n\n📅 Domingo, 17/01/2027\n⏰ 15h\n📍 Espaço Prime – Três Rios\n\nToque no link para abrir o convite e *confirme sua presença até 01/01* 👇"
 };
+const MSG_ANTIGA = "🌸 Você foi convidado(a) para o Jardim Encantado da Alice! Toque no link para abrir o convite:";
 
 /* ---------------- estado ---------------- */
 let cfg = { ...PADRAO };
@@ -580,6 +581,7 @@ function iniciar() {
   desligar.push(onSnapshot(doc(db, "config", "festa"), { includeMetadataChanges: true }, snap => {
     marcaSync(snap);
     if (!snap.exists() && !snap.metadata.fromCache) { setDoc(doc(db, "config", "festa"), { ...PADRAO, atualizadoEm: serverTimestamp() }); return; }
+    if (snap.exists() && snap.data().msgEnvio === MSG_ANTIGA) salvarCfg({ msgEnvio: PADRAO.msgEnvio });
     if (snap.exists()) { cfg = { ...PADRAO, ...snap.data() }; pintarConfig(); pintarFotos(); pintarRecados(); }
   }));
   desligar.push(onSnapshot(collection(db, "convidados"), s => { convidados = s.docs.map(d => ({ id: d.id, ...d.data() })); sincNomes(); pintarTudo(); }));
@@ -767,17 +769,62 @@ async function addFora(rid) {
   aviso("Adicionado à lista");
 }
 
-$("#btn-baixar").addEventListener("click", () => {
-  const ST = { vai: "Vai", nao: "Não vai", esp: "Sem resposta" };
-  const rows = [["Nome", "Resposta", "Acompanhantes", "Nomes dos acompanhantes", "Previstos", "WhatsApp", "Na lista", "Observação"]];
-  linhas().sort((a, b) => nomeL(a).localeCompare(nomeL(b), "pt-BR")).forEach(l => rows.push([
-    nomeL(l), ST[status(l)], status(l) === "vai" ? (Number(l.r.acompanhantes) || 0) : "", l.r?.nomesAcomp || "",
-    l.c ? (l.c.previstos || 1) : "", l.c?.tel || "", l.tipo === "fora" ? "Não" : "Sim", l.c?.obs || ""
-  ]));
-  const csv = "﻿" + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(";")).join("\r\n");
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-  a.download = "convidados-alice.csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+function carregarScript(src) {
+  return new Promise((ok, err) => { if (document.querySelector(`script[src="${src}"]`)) return ok(); const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = err; document.head.appendChild(s); });
+}
+const pdfTxt = s => String(s ?? "").replace(/[–—]/g, "-").replace(/…/g, "...").replace(/[“”]/g, '"').replace(/[^\x20-\xFF\n]/g, "");
+$("#btn-baixar").addEventListener("click", async () => {
+  const b = $("#btn-baixar"); b.disabled = true;
+  try {
+    await carregarScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+    await carregarScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js");
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ unit: "mm", format: "a4" });
+    const L = linhas();
+    const ORD = { vai: 0, esp: 1, nao: 2 };
+    L.sort((a, b) => ORD[status(a)] - ORD[status(b)] || nomeL(a).localeCompare(nomeL(b), "pt-BR"));
+    const vao = L.filter(l => status(l) === "vai");
+    const acomp = vao.reduce((s, l) => s + (Number(l.r.acompanhantes) || 0), 0);
+    const nao = L.filter(l => status(l) === "nao").length, esp = L.filter(l => status(l) === "esp").length;
+    const W = pdf.internal.pageSize.getWidth();
+    pdf.setFont("times", "italic"); pdf.setFontSize(12); pdf.setTextColor(123, 91, 166);
+    pdf.text("Jardim Encantado da", W / 2, 18, { align: "center" });
+    pdf.setFont("times", "bold"); pdf.setFontSize(26); pdf.setTextColor(194, 92, 130);
+    pdf.text("Alice", W / 2, 29, { align: "center" });
+    pdf.setFont("helvetica", "bold"); pdf.setFontSize(13); pdf.setTextColor(74, 45, 71);
+    pdf.text("Lista de convidados", W / 2, 38, { align: "center" });
+    pdf.setFont("helvetica", "normal"); pdf.setFontSize(9); pdf.setTextColor(122, 90, 119);
+    pdf.text(pdfTxt(`${cfg.diaSemana}, ${cfg.dataTexto}, ${cfg.horaTexto} - ${cfg.localNome}`), W / 2, 44, { align: "center" });
+    pdf.text("Gerada em " + new Date().toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }), W / 2, 49, { align: "center" });
+    const cards = [["Confirmados", vao.length, [194, 92, 130]], ["Acompanhantes", acomp, [123, 91, 166]], ["Total de pessoas", vao.length + acomp, [74, 45, 71]], ["Não vão", nao, [201, 120, 92]], ["Sem resposta", esp, [138, 109, 31]]];
+    const cw = (W - 28 - 4 * 3) / 5;
+    cards.forEach(([t, v, c], i) => {
+      const x = 14 + i * (cw + 3);
+      pdf.setFillColor(252, 233, 239); pdf.roundedRect(x, 54, cw, 18, 3, 3, "F");
+      pdf.setFont("helvetica", "bold"); pdf.setFontSize(15); pdf.setTextColor(...c); pdf.text(String(v), x + cw / 2, 63, { align: "center" });
+      pdf.setFont("helvetica", "normal"); pdf.setFontSize(7.5); pdf.setTextColor(122, 90, 119); pdf.text(pdfTxt(t), x + cw / 2, 68.5, { align: "center" });
+    });
+    const ST = { vai: "Vai", nao: "Não vai", esp: "Sem resposta" };
+    const COR = { vai: [46, 125, 91], nao: [180, 67, 79], esp: [138, 109, 31] };
+    const corpo = L.map((l, i) => {
+      const st = status(l);
+      const obs = [l.r?.nomesAcomp ? "Acomp.: " + l.r.nomesAcomp : "", l.c?.obs || "", l.tipo === "fora" ? "Confirmou sem estar na lista" : ""].filter(Boolean).join("\n");
+      return [i + 1, pdfTxt(nomeL(l)), ST[st], st === "vai" ? (Number(l.r.acompanhantes) || 0) : "-", st === "vai" ? 1 + (Number(l.r.acompanhantes) || 0) : "-", pdfTxt(obs)];
+    });
+    pdf.autoTable({
+      startY: 78, head: [["#", "Nome", "Resposta", "Acomp.", "Pessoas", "Observações"]], body: corpo,
+      styles: { font: "helvetica", fontSize: 9.5, cellPadding: 2.6, textColor: [74, 45, 71], lineColor: [240, 220, 228], lineWidth: 0.2, valign: "middle" },
+      headStyles: { fillColor: [194, 92, 130], textColor: 255, fontStyle: "bold" },
+      alternateRowStyles: { fillColor: [255, 246, 248] },
+      columnStyles: { 0: { cellWidth: 9, halign: "center", textColor: [122, 90, 119] }, 1: { cellWidth: 52, fontStyle: "bold" }, 2: { cellWidth: 26 }, 3: { cellWidth: 16, halign: "center" }, 4: { cellWidth: 17, halign: "center" } },
+      didParseCell: d => { if (d.section === "body" && d.column.index === 2) { const st = status(L[d.row.index]); d.cell.styles.textColor = COR[st]; d.cell.styles.fontStyle = "bold"; } },
+      didDrawPage: () => { pdf.setFontSize(8); pdf.setTextColor(160, 140, 158); pdf.text("Página " + pdf.internal.getNumberOfPages(), W - 14, pdf.internal.pageSize.getHeight() - 8, { align: "right" }); },
+      margin: { left: 14, right: 14 }
+    });
+    if (!L.length) { pdf.setFontSize(11); pdf.setTextColor(122, 90, 119); pdf.text("Nenhum convidado na lista ainda.", W / 2, 95, { align: "center" }); }
+    pdf.save("lista-convidados-alice.pdf");
+  } catch (e) { console.error(e); aviso("Não consegui gerar o PDF. Verifique a internet."); }
+  finally { b.disabled = false; }
 });
 
 /* ---------------- recados ---------------- */
