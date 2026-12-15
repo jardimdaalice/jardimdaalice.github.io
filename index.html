@@ -493,6 +493,16 @@ function entrar(){
 }
 if(location.hash==='#jardim'){portal.classList.add('oculto');document.getElementById('pagina').classList.remove('oculto');petalasAtivas=false;setTimeout(()=>chuva(24,2500),300);musicaPermitida=false;}
 
+/* contagem regressiva (horário de Brasília) */
+window.dataFesta="2027-01-17T15:00";
+function contagem(){
+  const alvo=new Date(String(window.dataFesta).slice(0,16)+":00-03:00");
+  let ms=alvo-new Date();if(isNaN(ms))return;if(ms<0)ms=0;
+  const d=Math.floor(ms/864e5);ms-=d*864e5;const h=Math.floor(ms/36e5);ms-=h*36e5;const m=Math.floor(ms/6e4);const sg=Math.floor((ms-m*6e4)/1000);
+  const z=n=>String(n).padStart(2,"0"),put=(id,v)=>{const e=document.getElementById(id);if(e&&e.textContent!==v)e.textContent=v;};
+  put("cd-d",String(d));put("cd-h",z(h));put("cd-m",z(m));put("cd-s",z(sg));
+}
+contagem();setInterval(contagem,1000);
 /* revelar ao rolar */
 function observa(){
   const els=[...document.querySelectorAll('#pg>section,#pg>p,.revela')].filter(e=>e.getBoundingClientRect().top>innerHeight*.85);
@@ -543,6 +553,7 @@ function prazoFechado() {
 async function aplicar() {
   const c = cfg;
   const idade = String(c.idade || "1 aninho").trim().split(/\s+/);
+  if (c.dataHora) { window.dataFesta = c.dataHora; contagem(); }
   txt("idade-n", idade[0]); txt("idade-t", idade.slice(1).join(" "));
   txt("d-dia", c.diaSemana); txt("d-data", c.dataTexto); txt("d-hora", c.horaTexto);
   txt("frase1", c.frase1 ? "“" + c.frase1.replace(/^[“"]|[”"]$/g, "") + "”" : "");
@@ -610,17 +621,8 @@ onSnapshot(doc(db, "config", "nomes"), s => {
 }, () => {});
 
 /* ---------- contagem regressiva ---------- */
-function conta() {
-  const alvo = new Date((cfg?.dataHora || "2027-01-17T15:00").slice(0, 16) + ":00-03:00");
-  let ms = alvo - new Date();
-  if (ms <= 0) { ["cd-d", "cd-h", "cd-m", "cd-s"].forEach(i => txt(i, "00")); return; }
-  const d = Math.floor(ms / 864e5); ms -= d * 864e5;
-  const h = Math.floor(ms / 36e5); ms -= h * 36e5;
-  const m = Math.floor(ms / 6e4); const s = Math.floor((ms - m * 6e4) / 1000);
-  const z = n => String(n).padStart(2, "0");
-  txt("cd-d", String(d)); txt("cd-h", z(h)); txt("cd-m", z(m)); txt("cd-s", z(s));
-}
-conta(); setInterval(conta, 1000);
+window.dataFesta = (typeof cfg !== "undefined" && cfg && cfg.dataHora) || window.dataFesta;
+
 
 /* ---------- recados ---------- */
 const CARINHO = ["alice", "amor", "deus", "abencoe", "abencoa", "bencao", "bencaos", "parabens", "feliz", "felicidade", "saude", "princesa", "florzinha", "flor", "linda", "luz", "carinho", "vida", "sonho", "ilumine", "proteja", "alegria", "sorriso", "anjo", "presente", "aninho", "familia", "orgulho", "crescer", "cresca"];
