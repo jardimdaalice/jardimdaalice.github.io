@@ -1,0 +1,1034 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#C25C82">
+<title>Painel · Jardim Encantado da Alice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Parisienne&family=Cormorant+Garamond:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+:root{
+  --rosa:#C25C82;--rosa-esc:#9E3F66;--rosa-cl:#FCE9EF;--rosa-md:#F4A7B9;
+  --lilas:#7B5BA6;--lilas-cl:#EFE6FA;--lilas-md:#C9B3EA;
+  --pessego:#F5B49B;--folha:#7E9B62;--ouro:#D9B46A;
+  --creme:#FFF6F8;--txt:#4A2D47;--txt2:#7A5A77;--linha:#F0DCE4;--branco:#fff;
+  --ok:#2E7D5B;--ok-cl:#E3F4EC;--nao:#B4434F;--nao-cl:#FBE6E8;--esp:#8A6D1F;--esp-cl:#FBF2DC;
+  --raio:18px;--sombra:0 8px 24px rgba(194,92,130,.12);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--creme);color:var(--txt);font-family:'Nunito',system-ui,sans-serif;font-size:15px;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3{font-family:'Cormorant Garamond',serif;font-weight:600;margin:0}
+.hide{display:none!important}
+.script{font-family:'Parisienne',cursive;font-weight:400}
+
+/* ---------- login ---------- */
+#login{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px;background:
+ radial-gradient(circle at 15% 20%,#F9D3DE 0,transparent 40%),radial-gradient(circle at 85% 80%,#E3D4F4 0,transparent 42%),var(--creme)}
+.login-card{width:100%;max-width:380px;background:var(--branco);border-radius:28px;box-shadow:var(--sombra);padding:34px 26px;text-align:center}
+.login-card .script{font-size:56px;color:var(--rosa);line-height:1}
+.login-card .sub{font-family:'Cormorant Garamond',serif;letter-spacing:3px;text-transform:uppercase;font-size:13px;color:var(--lilas)}
+.login-card p{color:var(--txt2);margin:14px 0 22px}
+
+/* ---------- campos ---------- */
+.campo{display:flex;flex-direction:column;gap:6px;text-align:left;margin-bottom:14px}
+.campo label{font-weight:700;font-size:13px}
+.campo .ajuda{font-size:12px;color:var(--txt2)}
+input[type=text],input[type=password],input[type=number],input[type=url],input[type=date],input[type=datetime-local],input[type=search],input[type=tel],select,textarea{
+  width:100%;min-height:46px;border:1.5px solid var(--linha);border-radius:14px;padding:10px 14px;background:var(--branco);outline:none}
+textarea{min-height:84px;resize:vertical;line-height:1.45}
+input:focus,select:focus,textarea:focus{border-color:var(--rosa-md);box-shadow:0 0 0 3px var(--rosa-cl)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:23px;border:0;font-weight:800;background:var(--rosa);color:#fff;text-decoration:none;white-space:nowrap}
+.btn:hover{background:var(--rosa-esc)}
+.btn.sec{background:var(--lilas-cl);color:var(--lilas)}
+.btn.sec:hover{background:#E3D6F6}
+.btn.borda{background:var(--branco);color:var(--rosa);border:1.5px solid var(--rosa-md)}
+.btn.perigo{background:var(--nao-cl);color:var(--nao)}
+.btn.peq{min-height:38px;padding:0 14px;font-size:13px}
+.btn.bloco{width:100%}
+.btn:disabled{opacity:.55;cursor:default}
+.btn svg{width:18px;height:18px;flex:none}
+.erro{color:var(--nao);font-size:13px;min-height:18px;margin-top:8px}
+
+/* ---------- app shell ---------- */
+#app{min-height:100vh;display:flex}
+.lateral{width:250px;flex:none;background:var(--branco);border-right:1px solid var(--linha);padding:22px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh;overflow:auto}
+.marca{padding:4px 10px 18px;text-align:center}
+.marca .script{font-size:42px;color:var(--rosa);line-height:1}
+.marca .sub{font-family:'Cormorant Garamond',serif;font-size:12px;letter-spacing:2.5px;text-transform:uppercase;color:var(--lilas)}
+.nav-item{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:0 14px;border:0;border-radius:14px;background:none;text-align:left;font-weight:700;color:var(--txt2)}
+.nav-item svg{width:20px;height:20px;flex:none}
+.nav-item:hover{background:var(--rosa-cl);color:var(--rosa)}
+.nav-item.ativo{background:var(--rosa);color:#fff}
+.nav-item .cont{margin-left:auto;background:var(--rosa-cl);color:var(--rosa);border-radius:10px;font-size:12px;padding:1px 8px}
+.nav-item.ativo .cont{background:rgba(255,255,255,.25);color:#fff}
+.lateral .rodape{margin-top:auto;padding-top:16px;display:flex;flex-direction:column;gap:8px}
+.sync{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--txt2);padding:0 14px}
+.sync i{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.sync.off i{background:var(--nao)}
+.principal{flex:1;min-width:0;padding:28px 32px 60px}
+.topo-mob{display:none}
+.titulo-sec{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.titulo-sec h2{font-size:32px}
+.titulo-sec p{margin:4px 0 0;color:var(--txt2)}
+.card{background:var(--branco);border-radius:var(--raio);box-shadow:var(--sombra);padding:20px}
+.card+.card{margin-top:16px}
+.card h3{font-size:22px;margin-bottom:12px}
+.vazio{text-align:center;color:var(--txt2);padding:28px 10px}
+
+/* ---------- resumo ---------- */
+.numeros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.num{background:var(--branco);border-radius:var(--raio);box-shadow:var(--sombra);padding:16px 18px;display:flex;flex-direction:column;gap:2px}
+.num b{font-family:'Cormorant Garamond',serif;font-size:42px;line-height:1.05;color:var(--rosa)}
+.num span{font-size:13px;font-weight:700;color:var(--txt2)}
+.num.l b{color:var(--lilas)}.num.p b{color:#C9785C}.num.c b{color:var(--txt)}
+.acoes{display:flex;gap:10px;flex-wrap:wrap}
+.atividade{display:flex;flex-direction:column}
+.atividade .linha{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--linha)}
+.atividade .linha:last-child{border-bottom:0}
+.atividade .quando{margin-left:auto;font-size:12px;color:var(--txt2);white-space:nowrap}
+
+/* ---------- chips / status ---------- */
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chip{min-height:38px;padding:0 14px;border-radius:19px;border:1.5px solid var(--linha);background:var(--branco);font-weight:700;font-size:13px;color:var(--txt2)}
+.chip.ativo{background:var(--lilas);border-color:var(--lilas);color:#fff}
+.st{display:inline-flex;align-items:center;gap:6px;border-radius:10px;padding:3px 10px;font-size:12px;font-weight:800;white-space:nowrap}
+.st.vai{background:var(--ok-cl);color:var(--ok)}
+.st.nao{background:var(--nao-cl);color:var(--nao)}
+.st.esp{background:var(--esp-cl);color:var(--esp)}
+.st.fora{background:var(--lilas-cl);color:var(--lilas)}
+.barra-ferr{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.barra-ferr input[type=search]{flex:1 1 220px}
+
+/* ---------- tabela convidados ---------- */
+.tab-wrap{overflow-x:auto;margin:0 -20px;padding:0 20px}
+table{width:100%;border-collapse:collapse;min-width:620px}
+th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--txt2);padding:10px 8px;border-bottom:2px solid var(--linha)}
+td{padding:12px 8px;border-bottom:1px solid var(--linha);vertical-align:top}
+td .nm{font-weight:800}
+td .ob{font-size:12px;color:var(--txt2);margin-top:2px;white-space:pre-line}
+td.acs{white-space:nowrap;text-align:right}
+.ic{width:40px;height:40px;border-radius:12px;border:0;background:var(--rosa-cl);color:var(--rosa);display:inline-flex;align-items:center;justify-content:center}
+.ic svg{width:18px;height:18px}
+.ic.l{background:var(--lilas-cl);color:var(--lilas)}
+.ic.v{background:var(--nao-cl);color:var(--nao)}
+
+/* ---------- recados ---------- */
+.recado{display:flex;flex-direction:column;gap:10px;padding:16px;border:1.5px solid var(--linha);border-radius:16px;background:var(--branco)}
+.recado+.recado{margin-top:12px}
+.recado.no-convite{border-color:var(--rosa-md);background:#FFFBFC}
+.recado .cab{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.recado .cab b{font-weight:800}
+.recado .txt{white-space:pre-line;line-height:1.5}
+.estrelas{display:inline-flex;gap:2px}
+.estrelas svg{width:14px;height:14px}
+.seg{display:inline-flex;border:1.5px solid var(--linha);border-radius:14px;overflow:hidden;flex-wrap:wrap}
+.seg button{min-height:38px;padding:0 12px;border:0;background:var(--branco);font-weight:700;font-size:13px;color:var(--txt2)}
+.seg button+button{border-left:1.5px solid var(--linha)}
+.seg button.ativo{background:var(--rosa);color:#fff}
+.seg button.ativo.oc{background:var(--txt2)}
+.seg button.ativo.fx{background:var(--lilas)}
+
+/* ---------- fotos ---------- */
+.fotos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.foto{background:var(--branco);border-radius:16px;box-shadow:var(--sombra);overflow:hidden;display:flex;flex-direction:column}
+.foto .img{position:relative;aspect-ratio:3/4;background:var(--rosa-cl)}
+.foto .img img{width:100%;height:100%;object-fit:cover;display:block}
+.foto .tags{position:absolute;left:8px;top:8px;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.tag{background:rgba(255,255,255,.92);border-radius:8px;font-size:11px;font-weight:800;padding:3px 8px;color:var(--rosa)}
+.tag.g{color:var(--lilas)}
+.foto .bt{display:flex;flex-direction:column;gap:6px;padding:10px}
+.foto .bt .lin{display:flex;gap:6px}
+.foto .bt .lin .btn{flex:1}
+.upload{border:2px dashed var(--rosa-md);border-radius:16px;min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--rosa);font-weight:800;background:var(--branco);text-align:center;padding:16px}
+.upload svg{width:34px;height:34px}
+
+/* ---------- modal / cortador ---------- */
+.modal-fundo{position:fixed;inset:0;background:rgba(74,45,71,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal{background:var(--branco);border-radius:24px;width:100%;max-width:520px;max-height:calc(100dvh - 32px);overflow:auto;padding:22px}
+.modal h3{font-size:24px;margin-bottom:6px}
+.modal .rod{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}
+.corte-area{position:relative;margin:12px auto;background:#2b1d2a;border-radius:14px;overflow:hidden;touch-action:none;cursor:grab}
+.corte-area canvas{display:block;width:100%;height:100%}
+.corte-area .grade{position:absolute;inset:0;pointer-events:none;background:
+ linear-gradient(to right,transparent 33.2%,rgba(255,255,255,.35) 33.3%,rgba(255,255,255,.35) 33.5%,transparent 33.6%,transparent 66.5%,rgba(255,255,255,.35) 66.6%,rgba(255,255,255,.35) 66.8%,transparent 66.9%),
+ linear-gradient(to bottom,transparent 33.2%,rgba(255,255,255,.35) 33.3%,rgba(255,255,255,.35) 33.5%,transparent 33.6%,transparent 66.5%,rgba(255,255,255,.35) 66.6%,rgba(255,255,255,.35) 66.8%,transparent 66.9%)}
+.zoom{display:flex;align-items:center;gap:10px}
+.zoom input{flex:1;accent-color:var(--rosa)}
+.zoom svg{width:20px;height:20px;color:var(--txt2);flex:none}
+
+/* ---------- formulário / config ---------- */
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+.chave{display:flex;align-items:center;gap:14px;padding:16px;border-radius:16px;background:var(--lilas-cl)}
+.chave+.chave{margin-top:12px}
+.chave .t{flex:1;min-width:0}
+.chave .t b{display:block;color:var(--lilas)}
+.chave .t span{font-size:13px;color:var(--txt2)}
+.sw{position:relative;width:56px;height:32px;flex:none}
+.sw input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;z-index:1}
+.sw span{position:absolute;inset:0;border-radius:16px;background:#D9CDE6;transition:.2s}
+.sw span::after{content:'';position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:.2s}
+.sw input:checked+span{background:var(--rosa)}
+.sw input:checked+span::after{left:28px}
+.sw input:focus-visible+span{box-shadow:0 0 0 3px var(--lilas-md)}
+.sub-chave{padding:12px 16px 4px}
+
+/* ---------- aviso ---------- */
+#aviso{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--txt);color:#fff;border-radius:14px;padding:12px 18px;font-weight:700;opacity:0;transition:.25s;z-index:80;max-width:calc(100vw - 32px);text-align:center}
+#aviso.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ---------- celular ---------- */
+@media (max-width:860px){
+  #app{display:block}
+  .lateral{position:fixed;left:0;top:0;bottom:0;height:auto;z-index:40;transform:translateX(-105%);transition:transform .25s;box-shadow:8px 0 30px rgba(0,0,0,.15)}
+  .lateral.aberta{transform:none}
+  .veu{position:fixed;inset:0;background:rgba(74,45,71,.35);z-index:39}
+  .topo-mob{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:30;background:var(--branco);border-bottom:1px solid var(--linha);padding:8px 12px}
+  .topo-mob .script{font-size:30px;color:var(--rosa);line-height:1}
+  .topo-mob .sec-nome{margin-left:auto;font-weight:800;color:var(--txt2);font-size:13px}
+  .principal{padding:18px 14px 60px}
+  .numeros{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid2{grid-template-columns:minmax(0,1fr)}
+  .titulo-sec h2{font-size:28px}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= LOGIN ================= -->
+<section id="login" class="hide">
+  <form class="login-card" id="form-login" autocomplete="on">
+    <div class="sub">Jardim Encantado da</div>
+    <div class="script">Alice</div>
+    <p>Painel da festa</p>
+    <div class="campo">
+      <label for="senha">Senha</label>
+      <input type="password" id="senha" autocomplete="current-password" required>
+    </div>
+    <button class="btn bloco" type="submit" id="btn-entrar">Entrar</button>
+    <div class="erro" id="erro-login" role="alert"></div>
+  </form>
+</section>
+
+<!-- ================= APP ================= -->
+<div id="app" class="hide">
+  <div class="veu hide" id="veu"></div>
+  <nav class="lateral" id="lateral" aria-label="Seções do painel">
+    <div class="marca"><div class="sub">Jardim Encantado da</div><div class="script">Alice</div></div>
+    <button class="nav-item" data-sec="resumo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 13h6V4H4zM14 20h6V11h-6zM4 20h6v-3H4zM14 7h6V4h-6z"/></svg>Resumo</button>
+    <button class="nav-item" data-sec="convidados"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16.5 14.2c2.9.2 5 2.2 5 5.3"/></svg>Convidados<span class="cont" id="cont-conv">0</span></button>
+    <button class="nav-item" data-sec="recados"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H9l-5 4z"/></svg>Recados<span class="cont" id="cont-rec">0</span></button>
+    <button class="nav-item" data-sec="fotos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg>Fotos</button>
+    <button class="nav-item" data-sec="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Informações</button>
+    <button class="nav-item" data-sec="config"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Configurações</button>
+    <div class="rodape">
+      <div class="sync" id="sync"><i></i><span>Sincronizado</span></div>
+      <a class="btn sec bloco" href="./" target="_blank" rel="noopener">Ver convite</a>
+      <button class="btn borda bloco" id="btn-sair">Sair</button>
+    </div>
+  </nav>
+
+  <div style="flex:1;min-width:0">
+    <header class="topo-mob">
+      <button class="ic l" id="btn-menu" aria-label="Abrir menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <span class="script">Alice</span>
+      <span class="sec-nome" id="sec-nome">Resumo</span>
+    </header>
+
+    <main class="principal">
+
+      <!-- ===== RESUMO ===== -->
+      <section data-pag="resumo">
+        <div class="titulo-sec"><div><h2>Resumo</h2><p id="resumo-sub">Tudo atualiza sozinho, em todos os aparelhos.</p></div></div>
+        <div class="numeros">
+          <div class="num"><b id="n-conf">0</b><span>Confirmados</span></div>
+          <div class="num l"><b id="n-acomp">0</b><span>Acompanhantes</span></div>
+          <div class="num c"><b id="n-total">0</b><span>Total de pessoas</span></div>
+          <div class="num p"><b id="n-nao">0</b><span>Não vão</span></div>
+        </div>
+        <div class="card">
+          <h3>Convite</h3>
+          <div class="acoes">
+            <a class="btn" href="./" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Ver convite</a>
+            <button class="btn sec" id="btn-enviar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>Enviar convite</button>
+            <button class="btn borda" id="btn-copiar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Copiar link</button>
+          </div>
+          <p style="margin:14px 0 0;color:var(--txt2);font-size:13px" id="aguardando-txt"></p>
+        </div>
+        <div class="card">
+          <h3>Últimas respostas</h3>
+          <div class="atividade" id="atividade"></div>
+        </div>
+      </section>
+
+      <!-- ===== CONVIDADOS ===== -->
+      <section data-pag="convidados" class="hide">
+        <div class="titulo-sec">
+          <div><h2>Lista de convidados</h2><p>Quem você convidou e quem já respondeu.</p></div>
+          <div class="acoes">
+            <button class="btn" id="btn-add-conv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>Adicionar convidado</button>
+            <button class="btn sec" id="btn-baixar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Baixar lista</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="barra-ferr"><input type="search" id="busca-conv" placeholder="Buscar pelo nome" aria-label="Buscar convidado"></div>
+          <div class="chips" id="chips-conv"></div>
+          <div class="tab-wrap">
+            <table>
+              <thead><tr><th>Nome</th><th>Vai?</th><th>Acompanhantes</th><th>Previstos</th><th></th></tr></thead>
+              <tbody id="tb-conv"></tbody>
+            </table>
+          </div>
+          <div class="vazio hide" id="vazio-conv"></div>
+        </div>
+      </section>
+
+      <!-- ===== RECADOS ===== -->
+      <section data-pag="recados" class="hide">
+        <div class="titulo-sec">
+          <div><h2>Recados</h2><p>Os mais carinhosos aparecem no convite sozinhos. Você pode mudar qualquer um.</p></div>
+          <button class="btn" id="btn-add-rec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>Escrever recado</button>
+        </div>
+        <div class="card">
+          <div class="campo" style="max-width:340px">
+            <label for="rec-qtd">Quantos recados aparecem no convite</label>
+            <input type="number" id="rec-qtd" min="0" max="30" inputmode="numeric">
+          </div>
+          <div class="chips" id="chips-rec"></div>
+          <div id="lista-rec"></div>
+        </div>
+      </section>
+
+      <!-- ===== FOTOS ===== -->
+      <section data-pag="fotos" class="hide">
+        <div class="titulo-sec">
+          <div><h2>Fotos da Alice</h2><p>Escolha a foto principal e as fotos que aparecem na galeria do convite.</p></div>
+        </div>
+        <div class="fotos-grid" id="fotos-grid"></div>
+        <input type="file" id="input-foto" accept="image/*" multiple class="hide">
+      </section>
+
+      <!-- ===== INFORMAÇÕES ===== -->
+      <section data-pag="info" class="hide">
+        <div class="titulo-sec"><div><h2>Informações do convite</h2><p>O que você salvar aqui muda no convite na mesma hora.</p></div></div>
+        <form id="form-info">
+          <div class="card">
+            <h3>Quando</h3>
+            <div class="grid2">
+              <div class="campo"><label for="i-dataHora">Data e horário da festa</label><input type="datetime-local" id="i-dataHora" required><span class="ajuda">Usado na contagem regressiva.</span></div>
+              <div class="campo"><label for="i-diaSemana">Dia da semana (como aparece)</label><input type="text" id="i-diaSemana" maxlength="30"></div>
+              <div class="campo"><label for="i-dataTexto">Data (como aparece)</label><input type="text" id="i-dataTexto" maxlength="60"></div>
+              <div class="campo"><label for="i-horaTexto">Horário (como aparece)</label><input type="text" id="i-horaTexto" maxlength="30"></div>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Onde</h3>
+            <div class="grid2">
+              <div class="campo"><label for="i-localNome">Nome do local</label><input type="text" id="i-localNome" maxlength="60"></div>
+              <div class="campo"><label for="i-end1">Rua e número</label><input type="text" id="i-end1" maxlength="80"></div>
+              <div class="campo"><label for="i-end2">Bairro</label><input type="text" id="i-end2" maxlength="60"></div>
+              <div class="campo"><label for="i-end3">Cidade</label><input type="text" id="i-end3" maxlength="60"></div>
+            </div>
+            <div class="campo"><label for="i-mapaUrl">Link do mapa (opcional)</label><input type="url" id="i-mapaUrl" placeholder="https://maps.google.com/..."><span class="ajuda">Se deixar vazio, o botão "Ver no mapa" procura o endereço sozinho.</span></div>
+          </div>
+          <div class="card">
+            <h3>Textos</h3>
+            <div class="campo"><label for="i-idade">Idade (selo)</label><input type="text" id="i-idade" maxlength="20"></div>
+            <div class="campo"><label for="i-frase1">Frase especial</label><textarea id="i-frase1" maxlength="300"></textarea></div>
+            <div class="campo"><label for="i-frase2">Convite</label><textarea id="i-frase2" maxlength="300"></textarea></div>
+            <div class="campo"><label for="i-frase3">Frase final</label><input type="text" id="i-frase3" maxlength="120"></div>
+            <div class="campo"><label for="i-assinatura">Assinatura</label><input type="text" id="i-assinatura" maxlength="60"></div>
+          </div>
+          <div class="card" style="display:flex;justify-content:flex-end">
+            <button class="btn" type="submit" id="btn-salvar-info">Salvar informações</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- ===== CONFIGURAÇÕES ===== -->
+      <section data-pag="config" class="hide">
+        <div class="titulo-sec"><div><h2>Configurações</h2><p>Liga e desliga partes do convite.</p></div></div>
+        <div class="card">
+          <div class="chave">
+            <div class="t"><b>Confirmação de presença</b><span>Desligado: ninguém consegue confirmar.</span></div>
+            <label class="sw"><input type="checkbox" id="c-confirmacaoAtiva" aria-label="Confirmação de presença"><span></span></label>
+          </div>
+          <div class="chave">
+            <div class="t"><b>Data limite</b><span>Depois desta data, a confirmação fecha sozinha.</span></div>
+            <label class="sw"><input type="checkbox" id="c-usarPrazo" aria-label="Usar data limite"><span></span></label>
+          </div>
+          <div class="sub-chave" id="box-prazo"><div class="campo" style="max-width:260px"><label for="c-prazo">Confirmar até</label><input type="date" id="c-prazo"></div></div>
+          <div class="chave">
+            <div class="t"><b>Lista fechada</b><span>Ligado: só quem está na lista de convidados consegue confirmar.</span></div>
+            <label class="sw"><input type="checkbox" id="c-listaFechada" aria-label="Lista fechada"><span></span></label>
+          </div>
+          <div class="chave">
+            <div class="t"><b>Acompanhantes</b><span>Ligado: o convite pergunta quantas pessoas vêm junto.</span></div>
+            <label class="sw"><input type="checkbox" id="c-acompanhantes" aria-label="Perguntar acompanhantes"><span></span></label>
+          </div>
+          <div class="chave">
+            <div class="t"><b>Mural de recados</b><span>Ligado: o mural aparece no convite.</span></div>
+            <label class="sw"><input type="checkbox" id="c-muralAtivo" aria-label="Mural de recados"><span></span></label>
+          </div>
+          <div class="chave">
+            <div class="t"><b>Música</b><span>Ligado: a música toca quando o portão abre.</span></div>
+            <label class="sw"><input type="checkbox" id="c-musicaAtiva" aria-label="Música"><span></span></label>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Mensagem de envio</h3>
+          <div class="campo"><label for="c-msgEnvio">Texto que vai junto com o link no WhatsApp</label><textarea id="c-msgEnvio" maxlength="400"></textarea></div>
+          <button class="btn" id="btn-salvar-msg">Salvar mensagem</button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- ================= MODAIS ================= -->
+<div class="modal-fundo hide" id="m-conv" role="dialog" aria-modal="true" aria-labelledby="m-conv-t">
+  <form class="modal" id="form-conv">
+    <h3 id="m-conv-t">Convidado</h3>
+    <div class="campo"><label for="cv-nome">Nome (ou família)</label><input type="text" id="cv-nome" maxlength="80" required></div>
+    <div class="grid2">
+      <div class="campo"><label for="cv-prev">Pessoas previstas</label><input type="number" id="cv-prev" min="1" max="30" value="1" inputmode="numeric"></div>
+      <div class="campo"><label for="cv-tel">WhatsApp (opcional)</label><input type="tel" id="cv-tel" maxlength="20" placeholder="(24) 99999-9999"></div>
+    </div>
+    <div class="campo"><label for="cv-status">Resposta</label>
+      <select id="cv-status">
+        <option value="">Ainda não respondeu</option>
+        <option value="vai">Vai</option>
+        <option value="nao">Não vai</option>
+      </select>
+      <span class="ajuda">Use quando a pessoa responder por mensagem ou ligação.</span>
+    </div>
+    <div class="campo" id="cv-acomp-box"><label for="cv-acomp">Acompanhantes</label><input type="number" id="cv-acomp" min="0" max="15" value="0" inputmode="numeric"></div>
+    <div class="campo"><label for="cv-obs">Observação (opcional)</label><textarea id="cv-obs" maxlength="300"></textarea></div>
+    <div class="rod">
+      <button type="button" class="btn perigo hide" id="cv-excluir">Excluir</button>
+      <button type="button" class="btn borda" data-fechar>Cancelar</button>
+      <button type="submit" class="btn">Salvar</button>
+    </div>
+  </form>
+</div>
+
+<div class="modal-fundo hide" id="m-rec" role="dialog" aria-modal="true" aria-labelledby="m-rec-t">
+  <form class="modal" id="form-rec">
+    <h3 id="m-rec-t">Recado</h3>
+    <div class="campo"><label for="rc-nome">Nome</label><input type="text" id="rc-nome" maxlength="80" required></div>
+    <div class="campo"><label for="rc-texto">Recado</label><textarea id="rc-texto" maxlength="300" required></textarea></div>
+    <div class="campo"><label for="rc-modo">No convite</label>
+      <select id="rc-modo">
+        <option value="fixado">Sempre mostrar</option>
+        <option value="auto">Automático</option>
+        <option value="oculto">Ocultar</option>
+      </select>
+    </div>
+    <div class="rod">
+      <button type="button" class="btn perigo hide" id="rc-excluir">Excluir</button>
+      <button type="button" class="btn borda" data-fechar>Cancelar</button>
+      <button type="submit" class="btn">Salvar</button>
+    </div>
+  </form>
+</div>
+
+<div class="modal-fundo hide" id="m-corte" role="dialog" aria-modal="true" aria-labelledby="m-corte-t">
+  <div class="modal">
+    <h3 id="m-corte-t">Ajustar foto</h3>
+    <p style="margin:0;color:var(--txt2);font-size:13px">Arraste a foto para posicionar. Use a barra (ou dois dedos) para aproximar.</p>
+    <div class="chips" style="margin:12px 0 0" id="formatos"></div>
+    <div class="corte-area" id="corte-area"><canvas id="corte-canvas"></canvas><div class="grade"></div></div>
+    <div class="zoom">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6"/><path d="M8 11h6M20 20l-4.5-4.5"/></svg>
+      <input type="range" id="corte-zoom" min="1" max="4" step="0.01" value="1" aria-label="Aproximar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6"/><path d="M8 11h6M11 8v6M20 20l-4.5-4.5"/></svg>
+    </div>
+    <div class="rod">
+      <button type="button" class="btn sec peq" id="corte-girar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>Girar</button>
+      <button type="button" class="btn borda" id="corte-cancelar">Cancelar</button>
+      <button type="button" class="btn" id="corte-ok">Salvar foto</button>
+    </div>
+  </div>
+</div>
+
+<div id="aviso" role="status" aria-live="polite"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, onSnapshot, setDoc, addDoc, updateDoc, deleteDoc, getDoc, serverTimestamp, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAEJB0Wn2P1J3gPD2un_JALpyM_PMeBCc4",
+  authDomain: "jardim-da-alice-cef5d.firebaseapp.com",
+  projectId: "jardim-da-alice-cef5d",
+  storageBucket: "jardim-da-alice-cef5d.firebasestorage.app",
+  messagingSenderId: "802911239892",
+  appId: "1:802911239892:web:3229209020ef454d454541"
+};
+const ADMIN_EMAIL = "admin@jardimdaalice.com";
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
+
+/* ---------------- padrões do convite ---------------- */
+const PADRAO = {
+  nome: "Alice", idade: "1 aninho",
+  dataHora: "2027-01-17T15:00", diaSemana: "Domingo", dataTexto: "17 de janeiro de 2027", horaTexto: "às 15h",
+  localNome: "Espaço Prime", end1: "Rua Santo Antônio, 505", end2: "Triângulo", end3: "Três Rios – RJ", mapaUrl: "",
+  frase1: "Uma linda história Deus já havia escrito… e com a flor mais linda do nosso jardim, Ele nos abençoou.",
+  frase2: "Vamos celebrar o 1º aninho do nosso grande amor!",
+  frase3: "Torne esse jardim ainda mais lindo!",
+  assinatura: "Com amor, Alice",
+  confirmacaoAtiva: true, usarPrazo: true, prazo: "2027-01-01",
+  listaFechada: false, acompanhantes: true, muralAtivo: true, musicaAtiva: true,
+  recadosQtd: 6, fotoPrincipal: null, galeria: [],
+  msgEnvio: "🌸 Você foi convidado(a) para o Jardim Encantado da Alice! Toque no link para abrir o convite:"
+};
+
+/* ---------------- estado ---------------- */
+let cfg = { ...PADRAO };
+let convidados = [], rsvps = [], recados = [], fotos = [];
+let filtroConv = "todos", filtroRec = "todos";
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+const ts = d => d?.toMillis ? d.toMillis() : (typeof d === "number" ? d : 0);
+const URL_CONVITE = new URL("./", location.href).href;
+
+function aviso(t) { const a = $("#aviso"); a.textContent = t; a.classList.add("on"); clearTimeout(aviso._t); aviso._t = setTimeout(() => a.classList.remove("on"), 2600); }
+function quando(ms) {
+  if (!ms) return "";
+  const d = (Date.now() - ms) / 1000;
+  if (d < 60) return "agora";
+  if (d < 3600) return Math.floor(d / 60) + " min";
+  if (d < 86400) return Math.floor(d / 3600) + " h";
+  return new Date(ms).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
+}
+function abrir(id) { $(id).classList.remove("hide"); }
+function fechar(id) { $(id).classList.add("hide"); }
+$$("[data-fechar]").forEach(b => b.addEventListener("click", () => b.closest(".modal-fundo").classList.add("hide")));
+$$(".modal-fundo").forEach(m => m.addEventListener("click", e => { if (e.target === m && m.id !== "m-corte") m.classList.add("hide"); }));
+
+/* ---------------- relevância dos recados ---------------- */
+const CARINHO = ["alice", "amor", "deus", "abencoe", "abencoa", "bencao", "bencaos", "parabens", "feliz", "felicidade", "saude", "princesa", "florzinha", "flor", "linda", "luz", "carinho", "vida", "sonho", "ilumine", "proteja", "alegria", "sorriso", "anjo", "presente", "aninho", "familia", "orgulho", "crescer", "cresca"];
+function relevancia(r, confirmados) {
+  const t = String(r.texto || "").trim();
+  const n = norm(t);
+  let s = 0;
+  if (t.length < 8) s -= 6;
+  s += Math.min(t.length, 220) / 22;
+  const pal = new Set(n.split(" "));
+  let k = 0; for (const p of CARINHO) if (pal.has(p)) k++;
+  s += Math.min(k, 5) * 2.5;
+  if (/https?:\/\/|www\./i.test(t)) s -= 25;
+  const letras = t.replace(/[^A-Za-zÀ-ú]/g, "");
+  if (letras.length > 10 && letras.replace(/[^A-ZÀ-Ý]/g, "").length / letras.length > 0.6) s -= 3;
+  if (/(.)\1{4,}/.test(n) || /(k|ha|rs){4,}/.test(n)) s -= 2;
+  if (confirmados && confirmados.has(norm(r.nome))) s += 3;
+  return s;
+}
+function recadosNoConvite() {
+  const conf = new Set(rsvps.filter(x => x.vai).map(x => norm(x.nome)));
+  const vis = recados.filter(r => r.modo !== "oculto").map(r => ({ ...r, _s: relevancia(r, conf) }));
+  const fix = vis.filter(r => r.modo === "fixado").sort((a, b) => ts(b.criadoEm) - ts(a.criadoEm));
+  const aut = vis.filter(r => r.modo !== "fixado" && r._s >= 2).sort((a, b) => b._s - a._s || ts(b.criadoEm) - ts(a.criadoEm));
+  const qtd = Math.max(0, Number(cfg.recadosQtd) || 0);
+  return new Set([...fix, ...aut].slice(0, Math.max(qtd, fix.length)).map(r => r.id));
+}
+function estrelas(s) {
+  const n = Math.max(0, Math.min(5, Math.round(s / 4)));
+  let h = '<span class="estrelas" aria-label="Relevância ' + n + ' de 5">';
+  for (let i = 0; i < 5; i++) h += `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" fill="${i < n ? "#D9B46A" : "#EEE3E8"}"/></svg>`;
+  return h + "</span>";
+}
+
+/* ---------------- login ---------------- */
+setPersistence(auth, browserLocalPersistence);
+$("#form-login").addEventListener("submit", async e => {
+  e.preventDefault();
+  const b = $("#btn-entrar"); b.disabled = true; $("#erro-login").textContent = "";
+  try { await signInWithEmailAndPassword(auth, ADMIN_EMAIL, $("#senha").value.trim()); }
+  catch (err) {
+    $("#erro-login").textContent = (err.code === "auth/network-request-failed") ? "Sem internet. Tente de novo." : "Senha incorreta.";
+  } finally { b.disabled = false; }
+});
+$("#btn-sair").addEventListener("click", () => signOut(auth));
+
+let desligar = [];
+onAuthStateChanged(auth, u => {
+  desligar.forEach(f => f()); desligar = [];
+  if (u && u.email === ADMIN_EMAIL) { $("#login").classList.add("hide"); $("#app").classList.remove("hide"); iniciar(); }
+  else { $("#app").classList.add("hide"); $("#login").classList.remove("hide"); $("#senha").value = ""; }
+});
+
+/* ---------------- dados ao vivo ---------------- */
+function marcaSync(snap) {
+  const off = snap.metadata.fromCache;
+  $("#sync").classList.toggle("off", off);
+  $("#sync span").textContent = off ? "Sem conexão (salva depois)" : "Sincronizado";
+}
+function iniciar() {
+  irPara(location.hash.slice(1) || "resumo");
+  desligar.push(onSnapshot(doc(db, "config", "festa"), { includeMetadataChanges: true }, snap => {
+    marcaSync(snap);
+    if (!snap.exists() && !snap.metadata.fromCache) { setDoc(doc(db, "config", "festa"), { ...PADRAO, atualizadoEm: serverTimestamp() }); return; }
+    if (snap.exists()) { cfg = { ...PADRAO, ...snap.data() }; pintarConfig(); pintarFotos(); pintarRecados(); }
+  }));
+  desligar.push(onSnapshot(collection(db, "convidados"), s => { convidados = s.docs.map(d => ({ id: d.id, ...d.data() })); sincNomes(); pintarTudo(); }));
+  desligar.push(onSnapshot(collection(db, "rsvps"), s => { rsvps = s.docs.map(d => ({ id: d.id, ...d.data() })); pintarTudo(); }));
+  desligar.push(onSnapshot(collection(db, "recados"), s => { recados = s.docs.map(d => ({ id: d.id, ...d.data() })); pintarRecados(); }));
+  desligar.push(onSnapshot(collection(db, "fotos"), s => {
+    fotos = s.docs.map(d => ({ id: d.id, ...d.data() })); pintarFotos();
+    if (s.empty && !s.metadata.fromCache) semear();
+  }));
+}
+
+/* primeiras fotos (as que vieram com o convite) */
+async function semear() {
+  if (semear.rodando) return; semear.rodando = true;
+  try {
+    const c = await getDoc(doc(db, "config", "festa"));
+    if (!c.exists() || c.data().semeado) return;
+    await setDoc(doc(db, "config", "festa"), { semeado: true }, { merge: true });
+    const ids = [];
+    for (const n of ["alice-arco", "alice-estudio", "alice-jardim"]) {
+      const img = await carregarImg("./fotos/" + n + ".jpg");
+      const orig = reduzir(img, 2000, 0.9);
+      const cv = document.createElement("canvas"); cv.width = img.naturalWidth; cv.height = img.naturalHeight;
+      cv.getContext("2d").drawImage(img, 0, 0);
+      const ref = doc(collection(db, "fotos"));
+      await setDoc(doc(db, "fotosOrig", ref.id), { img: orig });
+      await setDoc(ref, { img: caber(cv, 0.9), formato: "orig", criadoEm: serverTimestamp() });
+      ids.push(ref.id);
+    }
+    await salvarCfg({ fotoPrincipal: ids[0], galeria: ids });
+  } catch (e) { console.error("semear", e); }
+  finally { semear.rodando = false; }
+}
+function pintarTudo() { pintarConvidados(); pintarResumo(); pintarRecados(); }
+
+/* nomes públicos (para a lista fechada) */
+let ultNomes = "";
+function sincNomes() {
+  const nomes = convidados.map(c => c.nome).filter(Boolean).sort((a, b) => a.localeCompare(b, "pt-BR"));
+  const k = JSON.stringify(nomes);
+  if (k === ultNomes) return; ultNomes = k;
+  clearTimeout(sincNomes._t);
+  sincNomes._t = setTimeout(() => setDoc(doc(db, "config", "nomes"), { nomes }), 800);
+}
+
+/* ---------------- navegação ---------------- */
+const NOMES = { resumo: "Resumo", convidados: "Convidados", recados: "Recados", fotos: "Fotos", info: "Informações", config: "Configurações" };
+function irPara(sec) {
+  if (!NOMES[sec]) sec = "resumo";
+  $$("[data-pag]").forEach(p => p.classList.toggle("hide", p.dataset.pag !== sec));
+  $$(".nav-item").forEach(n => n.classList.toggle("ativo", n.dataset.sec === sec));
+  $("#sec-nome").textContent = NOMES[sec];
+  history.replaceState(null, "", "#" + sec);
+  menu(false); window.scrollTo(0, 0);
+}
+$$(".nav-item").forEach(n => n.addEventListener("click", () => irPara(n.dataset.sec)));
+function menu(on) { $("#lateral").classList.toggle("aberta", on); $("#veu").classList.toggle("hide", !on); }
+$("#btn-menu").addEventListener("click", () => menu(true));
+$("#veu").addEventListener("click", () => menu(false));
+
+/* ---------------- convidados + respostas (junção) ---------------- */
+function linhas() {
+  const usados = new Set();
+  const porNome = new Map();
+  rsvps.forEach(r => { const k = norm(r.nome); if (!porNome.has(k) || ts(r.criadoEm) > ts(porNome.get(k).criadoEm)) porNome.set(k, r); });
+  const out = convidados.map(c => {
+    let r = rsvps.filter(x => x.convidadoId === c.id).sort((a, b) => ts(b.criadoEm) - ts(a.criadoEm))[0];
+    if (!r) { const m = porNome.get(norm(c.nome)); if (m && !m.convidadoId) r = m; }
+    if (r) usados.add(r.id);
+    return { tipo: "conv", c, r };
+  });
+  rsvps.forEach(r => {
+    if (usados.has(r.id)) return;
+    if (r.convidadoId && convidados.some(c => c.id === r.convidadoId)) return;
+    const k = norm(r.nome);
+    if (porNome.get(k) !== r) return;
+    out.push({ tipo: "fora", c: null, r });
+  });
+  return out;
+}
+function status(l) { if (!l.r) return "esp"; return l.r.vai ? "vai" : "nao"; }
+function nomeL(l) { return l.c ? l.c.nome : l.r.nome; }
+
+function pintarResumo() {
+  const L = linhas();
+  const vao = L.filter(l => status(l) === "vai");
+  const acomp = vao.reduce((s, l) => s + (Number(l.r.acompanhantes) || 0), 0);
+  $("#n-conf").textContent = vao.length;
+  $("#n-acomp").textContent = acomp;
+  $("#n-total").textContent = vao.length + acomp;
+  $("#n-nao").textContent = L.filter(l => status(l) === "nao").length;
+  const esp = L.filter(l => status(l) === "esp").length;
+  $("#aguardando-txt").textContent = convidados.length ? `${esp} convidado(s) da lista ainda não responderam.` : "Adicione os convidados na aba Convidados para acompanhar quem falta responder.";
+  $("#cont-conv").textContent = vao.length;
+  const ult = [...rsvps].sort((a, b) => ts(b.criadoEm) - ts(a.criadoEm)).slice(0, 8);
+  $("#atividade").innerHTML = ult.length ? ult.map(r => `
+    <div class="linha">
+      <span class="st ${r.vai ? "vai" : "nao"}">${r.vai ? "Vai" : "Não vai"}</span>
+      <div><b>${esc(r.nome)}</b>${r.vai && r.acompanhantes ? `<div class="ob" style="font-size:12px;color:var(--txt2)">+ ${Number(r.acompanhantes)} acompanhante(s)</div>` : ""}</div>
+      <span class="quando">${quando(ts(r.criadoEm))}</span>
+    </div>`).join("") : `<div class="vazio">Nenhuma resposta ainda.</div>`;
+}
+
+function pintarConvidados() {
+  const L = linhas();
+  const cont = { todos: L.length, vai: 0, nao: 0, esp: 0, fora: 0 };
+  L.forEach(l => { cont[status(l)]++; if (l.tipo === "fora") cont.fora++; });
+  const chips = [["todos", "Todos"], ["vai", "Vão"], ["nao", "Não vão"], ["esp", "Sem resposta"], ["fora", "Fora da lista"]];
+  $("#chips-conv").innerHTML = chips.map(([k, t]) => `<button class="chip ${filtroConv === k ? "ativo" : ""}" data-f="${k}">${t} (${cont[k]})</button>`).join("");
+  $$("#chips-conv .chip").forEach(b => b.addEventListener("click", () => { filtroConv = b.dataset.f; pintarConvidados(); }));
+  const q = norm($("#busca-conv").value);
+  const vis = L.filter(l => (filtroConv === "todos" || (filtroConv === "fora" ? l.tipo === "fora" : status(l) === filtroConv)) && (!q || norm(nomeL(l)).includes(q)))
+    .sort((a, b) => nomeL(a).localeCompare(nomeL(b), "pt-BR"));
+  const ST = { vai: "Vai", nao: "Não vai", esp: "Sem resposta" };
+  $("#tb-conv").innerHTML = vis.map(l => {
+    const st = status(l);
+    const id = l.c ? l.c.id : l.r.id;
+    const obs = [l.c?.obs, l.r?.nomesAcomp ? "Acompanhantes: " + l.r.nomesAcomp : "", l.c?.tel ? "WhatsApp: " + l.c.tel : ""].filter(Boolean).join("\n");
+    return `<tr>
+      <td><div class="nm">${esc(nomeL(l))}</div>${obs ? `<div class="ob">${esc(obs)}</div>` : ""}</td>
+      <td><span class="st ${st}">${ST[st]}</span>${l.tipo === "fora" ? `<div style="margin-top:6px"><span class="st fora">Fora da lista</span></div>` : ""}</td>
+      <td>${st === "vai" ? Number(l.r.acompanhantes) || 0 : "–"}</td>
+      <td>${l.c ? Number(l.c.previstos) || 1 : "–"}</td>
+      <td class="acs">${l.tipo === "fora"
+        ? `<button class="ic l" data-addfora="${id}" aria-label="Adicionar ${esc(nomeL(l))} à lista" title="Adicionar à lista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg></button>
+           <button class="ic v" data-delr="${id}" aria-label="Apagar resposta de ${esc(nomeL(l))}" title="Apagar resposta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>`
+        : `<button class="ic" data-edc="${id}" aria-label="Editar ${esc(nomeL(l))}" title="Editar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>`}
+      </td></tr>`;
+  }).join("");
+  const vz = $("#vazio-conv");
+  vz.classList.toggle("hide", vis.length > 0);
+  vz.textContent = L.length ? "Ninguém encontrado com esse filtro." : "Nenhum convidado ainda. Toque em \"Adicionar convidado\".";
+  $$("[data-edc]").forEach(b => b.addEventListener("click", () => abrirConv(b.dataset.edc)));
+  $$("[data-addfora]").forEach(b => b.addEventListener("click", () => addFora(b.dataset.addfora)));
+  $$("[data-delr]").forEach(b => b.addEventListener("click", async () => {
+    if (!confirm("Apagar esta resposta? Isso não pode ser desfeito.")) return;
+    await deleteDoc(doc(db, "rsvps", b.dataset.delr)); aviso("Resposta apagada");
+  }));
+}
+$("#busca-conv").addEventListener("input", pintarConvidados);
+
+let convEd = null;
+function abrirConv(id) {
+  convEd = id || null;
+  const L = linhas(); const l = id ? L.find(x => x.c && x.c.id === id) : null;
+  $("#m-conv-t").textContent = id ? "Editar convidado" : "Novo convidado";
+  $("#cv-nome").value = l?.c.nome || "";
+  $("#cv-prev").value = l?.c.previstos || 1;
+  $("#cv-tel").value = l?.c.tel || "";
+  $("#cv-obs").value = l?.c.obs || "";
+  $("#cv-status").value = l?.r ? (l.r.vai ? "vai" : "nao") : "";
+  $("#cv-acomp").value = l?.r?.acompanhantes || 0;
+  $("#cv-acomp-box").classList.toggle("hide", $("#cv-status").value !== "vai");
+  $("#cv-excluir").classList.toggle("hide", !id);
+  abrir("#m-conv"); setTimeout(() => $("#cv-nome").focus(), 50);
+}
+$("#cv-status").addEventListener("change", () => $("#cv-acomp-box").classList.toggle("hide", $("#cv-status").value !== "vai"));
+$("#btn-add-conv").addEventListener("click", () => abrirConv(null));
+$("#form-conv").addEventListener("submit", async e => {
+  e.preventDefault();
+  const dados = { nome: $("#cv-nome").value.trim(), previstos: Math.max(1, parseInt($("#cv-prev").value) || 1), tel: $("#cv-tel").value.trim(), obs: $("#cv-obs").value.trim() };
+  if (!dados.nome) return;
+  let id = convEd;
+  if (id) await updateDoc(doc(db, "convidados", id), dados);
+  else id = (await addDoc(collection(db, "convidados"), { ...dados, criadoEm: serverTimestamp() })).id;
+  const st = $("#cv-status").value;
+  const l = linhas().find(x => x.c && x.c.id === id);
+  if (st) {
+    const r = { nome: dados.nome, vai: st === "vai", acompanhantes: st === "vai" ? Math.max(0, parseInt($("#cv-acomp").value) || 0) : 0, convidadoId: id, origem: "painel" };
+    if (l?.r) {
+      const mudou = l.r.vai !== r.vai || (Number(l.r.acompanhantes) || 0) !== r.acompanhantes || l.r.convidadoId !== id;
+      if (mudou) await updateDoc(doc(db, "rsvps", l.r.id), r);
+    } else await addDoc(collection(db, "rsvps"), { ...r, criadoEm: serverTimestamp() });
+  } else if (l?.r && l.r.origem === "painel") await deleteDoc(doc(db, "rsvps", l.r.id));
+  fechar("#m-conv"); aviso("Convidado salvo");
+});
+$("#cv-excluir").addEventListener("click", async () => {
+  if (!convEd || !confirm("Excluir este convidado da lista?")) return;
+  await deleteDoc(doc(db, "convidados", convEd)); fechar("#m-conv"); aviso("Convidado excluído");
+});
+async function addFora(rid) {
+  const r = rsvps.find(x => x.id === rid); if (!r) return;
+  const ref = await addDoc(collection(db, "convidados"), { nome: r.nome, previstos: 1 + (Number(r.acompanhantes) || 0), tel: "", obs: "", criadoEm: serverTimestamp() });
+  await updateDoc(doc(db, "rsvps", rid), { convidadoId: ref.id });
+  aviso("Adicionado à lista");
+}
+
+$("#btn-baixar").addEventListener("click", () => {
+  const ST = { vai: "Vai", nao: "Não vai", esp: "Sem resposta" };
+  const rows = [["Nome", "Resposta", "Acompanhantes", "Nomes dos acompanhantes", "Previstos", "WhatsApp", "Na lista", "Observação"]];
+  linhas().sort((a, b) => nomeL(a).localeCompare(nomeL(b), "pt-BR")).forEach(l => rows.push([
+    nomeL(l), ST[status(l)], status(l) === "vai" ? (Number(l.r.acompanhantes) || 0) : "", l.r?.nomesAcomp || "",
+    l.c ? (l.c.previstos || 1) : "", l.c?.tel || "", l.tipo === "fora" ? "Não" : "Sim", l.c?.obs || ""
+  ]));
+  const csv = "﻿" + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(";")).join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  a.download = "convidados-alice.csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+});
+
+/* ---------------- recados ---------------- */
+function pintarRecados() {
+  const noConv = recadosNoConvite();
+  const conf = new Set(rsvps.filter(x => x.vai).map(x => norm(x.nome)));
+  const L = recados.map(r => ({ ...r, _s: relevancia(r, conf), _in: noConv.has(r.id) }));
+  const cont = { todos: L.length, conv: L.filter(r => r._in).length, fixado: L.filter(r => r.modo === "fixado").length, oculto: L.filter(r => r.modo === "oculto").length };
+  $("#cont-rec").textContent = L.length;
+  $("#chips-rec").innerHTML = [["todos", "Todos"], ["conv", "Aparecendo no convite"], ["fixado", "Sempre mostrar"], ["oculto", "Ocultos"]]
+    .map(([k, t]) => `<button class="chip ${filtroRec === k ? "ativo" : ""}" data-f="${k}">${t} (${cont[k]})</button>`).join("");
+  $$("#chips-rec .chip").forEach(b => b.addEventListener("click", () => { filtroRec = b.dataset.f; pintarRecados(); }));
+  if (document.activeElement !== $("#rec-qtd")) $("#rec-qtd").value = cfg.recadosQtd ?? 6;
+  const vis = L.filter(r => filtroRec === "todos" || (filtroRec === "conv" ? r._in : r.modo === filtroRec))
+    .sort((a, b) => (b._in - a._in) || (b._s - a._s) || ts(b.criadoEm) - ts(a.criadoEm));
+  $("#lista-rec").innerHTML = vis.length ? vis.map(r => `
+    <div class="recado ${r._in ? "no-convite" : ""}">
+      <div class="cab">
+        <b>${esc(r.nome)}</b>${estrelas(r._s)}
+        ${r._in ? '<span class="st vai">No convite</span>' : (r.modo === "oculto" ? '<span class="st nao">Oculto</span>' : '<span class="st esp">Fora do convite</span>')}
+        <span class="quando" style="margin-left:auto;font-size:12px;color:var(--txt2)">${quando(ts(r.criadoEm))}</span>
+      </div>
+      <div class="txt">${esc(r.texto)}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <div class="seg" role="group" aria-label="Como este recado aparece no convite">
+          <button class="${r.modo === "fixado" ? "ativo fx" : ""}" data-modo="fixado" data-id="${r.id}">Sempre mostrar</button>
+          <button class="${(r.modo || "auto") === "auto" ? "ativo" : ""}" data-modo="auto" data-id="${r.id}">Automático</button>
+          <button class="${r.modo === "oculto" ? "ativo oc" : ""}" data-modo="oculto" data-id="${r.id}">Ocultar</button>
+        </div>
+        <button class="ic l" data-edr="${r.id}" aria-label="Editar recado de ${esc(r.nome)}" title="Editar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>
+      </div>
+    </div>`).join("") : `<div class="vazio">${L.length ? "Nenhum recado com esse filtro." : "Nenhum recado ainda."}</div>`;
+  $$("[data-modo]").forEach(b => b.addEventListener("click", () => updateDoc(doc(db, "recados", b.dataset.id), { modo: b.dataset.modo })));
+  $$("[data-edr]").forEach(b => b.addEventListener("click", () => abrirRec(b.dataset.edr)));
+}
+$("#rec-qtd").addEventListener("change", () => {
+  const v = Math.max(0, Math.min(30, parseInt($("#rec-qtd").value) || 0));
+  setDoc(doc(db, "config", "festa"), { recadosQtd: v, atualizadoEm: serverTimestamp() }, { merge: true }); aviso("Salvo");
+});
+let recEd = null;
+function abrirRec(id) {
+  recEd = id || null; const r = recados.find(x => x.id === id);
+  $("#m-rec-t").textContent = id ? "Editar recado" : "Escrever recado";
+  $("#rc-nome").value = r?.nome || ""; $("#rc-texto").value = r?.texto || ""; $("#rc-modo").value = r?.modo || "fixado";
+  $("#rc-excluir").classList.toggle("hide", !id);
+  abrir("#m-rec"); setTimeout(() => $("#rc-nome").focus(), 50);
+}
+$("#btn-add-rec").addEventListener("click", () => abrirRec(null));
+$("#form-rec").addEventListener("submit", async e => {
+  e.preventDefault();
+  const d = { nome: $("#rc-nome").value.trim(), texto: $("#rc-texto").value.trim(), modo: $("#rc-modo").value };
+  if (!d.nome || !d.texto) return;
+  if (recEd) await updateDoc(doc(db, "recados", recEd), d);
+  else await addDoc(collection(db, "recados"), { ...d, criadoEm: serverTimestamp() });
+  fechar("#m-rec"); aviso("Recado salvo");
+});
+$("#rc-excluir").addEventListener("click", async () => {
+  if (!recEd || !confirm("Excluir este recado? Isso não pode ser desfeito.")) return;
+  await deleteDoc(doc(db, "recados", recEd)); fechar("#m-rec"); aviso("Recado excluído");
+});
+
+/* ---------------- fotos ---------------- */
+function pintarFotos() {
+  const gal = cfg.galeria || [];
+  const ord = [...fotos].sort((a, b) => {
+    const ia = gal.indexOf(a.id), ib = gal.indexOf(b.id);
+    return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib) || ts(a.criadoEm) - ts(b.criadoEm);
+  });
+  let h = `<button class="upload" id="btn-upload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Adicionar fotos<span style="font-weight:600;font-size:12px;color:var(--txt2)">Você ajusta o corte antes de salvar</span></button>`;
+  h += ord.map(f => {
+    const pri = cfg.fotoPrincipal === f.id, naGal = gal.includes(f.id), pos = gal.indexOf(f.id);
+    return `<div class="foto">
+      <div class="img"><img src="${f.img}" alt="Foto da Alice" loading="lazy">
+        <div class="tags">${pri ? '<span class="tag">Principal</span>' : ""}${naGal ? `<span class="tag g">Galeria · ${pos + 1}º</span>` : ""}</div></div>
+      <div class="bt">
+        <button class="btn ${pri ? "sec" : ""} peq" data-pri="${f.id}" ${pri ? "disabled" : ""}>${pri ? "É a principal" : "Usar como principal"}</button>
+        <button class="btn sec peq" data-gal="${f.id}">${naGal ? "Tirar da galeria" : "Pôr na galeria"}</button>
+        ${naGal ? `<div class="lin"><button class="btn borda peq" data-mv="${f.id}" data-d="-1" aria-label="Mover para antes" ${pos === 0 ? "disabled" : ""}>◀ Antes</button><button class="btn borda peq" data-mv="${f.id}" data-d="1" aria-label="Mover para depois" ${pos === gal.length - 1 ? "disabled" : ""}>Depois ▶</button></div>` : ""}
+        <div class="lin"><button class="btn borda peq" data-crt="${f.id}">Recortar</button><button class="btn perigo peq" data-del="${f.id}">Excluir</button></div>
+      </div></div>`;
+  }).join("");
+  $("#fotos-grid").innerHTML = h;
+  $("#btn-upload").addEventListener("click", () => $("#input-foto").click());
+  $$("[data-pri]").forEach(b => b.addEventListener("click", () => salvarCfg({ fotoPrincipal: b.dataset.pri }, "Foto principal trocada")));
+  $$("[data-gal]").forEach(b => b.addEventListener("click", () => {
+    const id = b.dataset.gal; const g = [...(cfg.galeria || [])];
+    const i = g.indexOf(id); if (i >= 0) g.splice(i, 1); else g.push(id);
+    salvarCfg({ galeria: g }, i >= 0 ? "Tirada da galeria" : "Adicionada à galeria");
+  }));
+  $$("[data-mv]").forEach(b => b.addEventListener("click", () => {
+    const g = [...(cfg.galeria || [])]; const i = g.indexOf(b.dataset.mv); const j = i + Number(b.dataset.d);
+    if (i < 0 || j < 0 || j >= g.length) return; [g[i], g[j]] = [g[j], g[i]]; salvarCfg({ galeria: g });
+  }));
+  $$("[data-crt]").forEach(b => b.addEventListener("click", async () => {
+    const id = b.dataset.crt;
+    let src = fotos.find(f => f.id === id)?.img;
+    try { const o = await getDoc(doc(db, "fotosOrig", id)); if (o.exists()) src = o.data().img; } catch {}
+    const img = await carregarImg(src);
+    const res = await cortar(img, fotos.find(f => f.id === id)?.formato || "3:4");
+    if (!res) return;
+    await setDoc(doc(db, "fotos", id), { img: res.dataUrl, formato: res.formato, criadoEm: fotos.find(f => f.id === id)?.criadoEm || serverTimestamp() });
+    aviso("Foto ajustada");
+  }));
+  $$("[data-del]").forEach(b => b.addEventListener("click", async () => {
+    if (!confirm("Excluir esta foto? Isso não pode ser desfeito.")) return;
+    const id = b.dataset.del;
+    const upd = { galeria: (cfg.galeria || []).filter(x => x !== id) };
+    if (cfg.fotoPrincipal === id) upd.fotoPrincipal = null;
+    await salvarCfg(upd);
+    const bt = writeBatch(db); bt.delete(doc(db, "fotos", id)); bt.delete(doc(db, "fotosOrig", id)); await bt.commit();
+    aviso("Foto excluída");
+  }));
+}
+function salvarCfg(d, msg) { const p = setDoc(doc(db, "config", "festa"), { ...d, atualizadoEm: serverTimestamp() }, { merge: true }); if (msg) aviso(msg); return p; }
+
+function carregarImg(src) { return new Promise((ok, err) => { const i = new Image(); i.onload = () => ok(i); i.onerror = err; i.src = src; }); }
+function lerArquivo(f) { return new Promise((ok, err) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = err; r.readAsDataURL(f); }); }
+function reduzir(img, max, q) {
+  const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+  const c = document.createElement("canvas"); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", q);
+}
+function caber(canvas, q0) {
+  let q = q0, u = canvas.toDataURL("image/jpeg", q);
+  while (u.length > 850000 && q > 0.5) { q -= 0.07; u = canvas.toDataURL("image/jpeg", q); }
+  return u;
+}
+$("#input-foto").addEventListener("change", async e => {
+  const arqs = [...e.target.files]; e.target.value = "";
+  for (const f of arqs) {
+    try {
+      const img0 = await carregarImg(await lerArquivo(f));
+      let orig = reduzir(img0, 2000, 0.88);
+      if (orig.length > 900000) orig = reduzir(img0, 1600, 0.8);
+      const img = await carregarImg(orig);
+      const res = await cortar(img, "3:4");
+      if (!res) continue;
+      const ref = doc(collection(db, "fotos"));
+      await setDoc(doc(db, "fotosOrig", ref.id), { img: orig });
+      await setDoc(ref, { img: res.dataUrl, formato: res.formato, criadoEm: serverTimestamp() });
+      const upd = { galeria: [...(cfg.galeria || []), ref.id] };
+      if (!cfg.fotoPrincipal) upd.fotoPrincipal = ref.id;
+      await salvarCfg(upd);
+      aviso("Foto adicionada");
+    } catch (err) { console.error(err); aviso("Não consegui abrir essa foto"); }
+  }
+});
+
+/* ---------------- cortador ---------------- */
+const FORMATOS = [["3:4", "Retrato", 3 / 4], ["4:5", "Arco", 4 / 5], ["1:1", "Quadrada", 1], ["4:3", "Deitada", 4 / 3], ["orig", "Sem cortar", 0]];
+function cortar(img, formatoInicial) {
+  return new Promise(resolve => {
+    const area = $("#corte-area"), cv = $("#corte-canvas"), zoomEl = $("#corte-zoom");
+    let rot = 0, fmt = FORMATOS.find(f => f[0] === formatoInicial) || FORMATOS[0];
+    let W = 0, H = 0, base = 1, z = 1, ox = 0, oy = 0;
+    const dims = () => (rot % 180 === 0) ? [img.naturalWidth, img.naturalHeight] : [img.naturalHeight, img.naturalWidth];
+    function ratio() { if (fmt[2]) return fmt[2]; const [w, h] = dims(); return w / h; }
+    function layout() {
+      const maxW = Math.min(area.parentElement.clientWidth, 460), maxH = Math.min(window.innerHeight * 0.55, 520);
+      const r = ratio(); W = maxW; H = W / r; if (H > maxH) { H = maxH; W = H * r; }
+      area.style.width = W + "px"; area.style.height = H + "px";
+      const dpr = window.devicePixelRatio || 1; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      const [iw, ih] = dims(); base = Math.max(W / iw, H / ih);
+      zoomEl.disabled = !fmt[2]; if (!fmt[2]) { z = 1; zoomEl.value = 1; }
+      limitar(); desenhar();
+    }
+    function limitar() {
+      const [iw, ih] = dims(); const s = base * z;
+      const mx = Math.max(0, (iw * s - W) / 2), my = Math.max(0, (ih * s - H) / 2);
+      ox = Math.max(-mx, Math.min(mx, ox)); oy = Math.max(-my, Math.min(my, oy));
+    }
+    function pintar(ctx, w, h, k) {
+      ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, h);
+      ctx.save(); ctx.translate(w / 2 + ox * k, h / 2 + oy * k); ctx.rotate(rot * Math.PI / 180);
+      const s = base * z * k; ctx.scale(s, s);
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2); ctx.restore();
+    }
+    function desenhar() { const ctx = cv.getContext("2d"); pintar(ctx, cv.width, cv.height, cv.width / W); }
+    $("#formatos").innerHTML = FORMATOS.map(f => `<button class="chip ${f === fmt ? "ativo" : ""}" data-fmt="${f[0]}">${f[1]}</button>`).join("");
+    $$("#formatos .chip").forEach(b => b.onclick = () => { fmt = FORMATOS.find(f => f[0] === b.dataset.fmt); $$("#formatos .chip").forEach(x => x.classList.toggle("ativo", x === b)); ox = oy = 0; layout(); });
+    zoomEl.value = 1;
+    zoomEl.oninput = () => { z = Number(zoomEl.value); limitar(); desenhar(); };
+    $("#corte-girar").onclick = () => { rot = (rot + 90) % 360; ox = oy = 0; layout(); };
+    const pts = new Map(); let ini = null;
+    area.onpointerdown = e => { area.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); ini = null; };
+    area.onpointermove = e => {
+      if (!pts.has(e.pointerId)) return;
+      const ant = pts.get(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pts.size === 1) { ox += e.clientX - ant.x; oy += e.clientY - ant.y; }
+      else if (pts.size === 2 && fmt[2]) {
+        const [a, b] = [...pts.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (!ini) ini = { d, z }; else { z = Math.max(1, Math.min(4, ini.z * d / ini.d)); zoomEl.value = z; }
+      }
+      limitar(); desenhar();
+    };
+    const solta = e => { pts.delete(e.pointerId); ini = null; };
+    area.onpointerup = solta; area.onpointercancel = solta;
+    area.onwheel = e => { if (!fmt[2]) return; e.preventDefault(); z = Math.max(1, Math.min(4, z * (e.deltaY < 0 ? 1.06 : 0.94))); zoomEl.value = z; limitar(); desenhar(); };
+    const fim = r => { window.removeEventListener("resize", layout); fechar("#m-corte"); resolve(r); };
+    $("#corte-cancelar").onclick = () => fim(null);
+    $("#corte-ok").onclick = () => {
+      const r = ratio(); const lado = 1400;
+      const ow = r >= 1 ? lado : Math.round(lado * r), oh = r >= 1 ? Math.round(lado / r) : lado;
+      const out = document.createElement("canvas"); out.width = ow; out.height = oh;
+      pintar(out.getContext("2d"), ow, oh, ow / W);
+      fim({ dataUrl: caber(out, 0.86), formato: fmt[0] });
+    };
+    abrir("#m-corte"); window.addEventListener("resize", layout);
+    requestAnimationFrame(layout);
+  });
+}
+
+/* ---------------- informações ---------------- */
+const CAMPOS_INFO = ["dataHora", "diaSemana", "dataTexto", "horaTexto", "localNome", "end1", "end2", "end3", "mapaUrl", "idade", "frase1", "frase2", "frase3", "assinatura"];
+let infoSuja = false;
+$("#form-info").addEventListener("input", () => infoSuja = true);
+function pintarConfig() {
+  if (!infoSuja) CAMPOS_INFO.forEach(k => { const el = $("#i-" + k); if (el && document.activeElement !== el) el.value = cfg[k] ?? ""; });
+  ["confirmacaoAtiva", "usarPrazo", "listaFechada", "acompanhantes", "muralAtivo", "musicaAtiva"].forEach(k => $("#c-" + k).checked = !!cfg[k]);
+  if (document.activeElement !== $("#c-prazo")) $("#c-prazo").value = cfg.prazo || "";
+  $("#box-prazo").classList.toggle("hide", !cfg.usarPrazo);
+  if (document.activeElement !== $("#c-msgEnvio")) $("#c-msgEnvio").value = cfg.msgEnvio || "";
+  const fechada = !cfg.confirmacaoAtiva || (cfg.usarPrazo && cfg.prazo && new Date() > new Date(cfg.prazo + "T23:59:59"));
+  $("#resumo-sub").textContent = fechada ? "A confirmação de presença está fechada no momento." : "Tudo atualiza sozinho, em todos os aparelhos.";
+}
+$("#form-info").addEventListener("submit", async e => {
+  e.preventDefault();
+  const d = {}; CAMPOS_INFO.forEach(k => d[k] = $("#i-" + k).value.trim());
+  if (d.mapaUrl && !/^https:\/\//i.test(d.mapaUrl)) { aviso("O link do mapa precisa começar com https://"); return; }
+  $("#btn-salvar-info").disabled = true;
+  await salvarCfg(d, "Informações salvas");
+  infoSuja = false; $("#btn-salvar-info").disabled = false;
+});
+["confirmacaoAtiva", "usarPrazo", "listaFechada", "acompanhantes", "muralAtivo", "musicaAtiva"].forEach(k =>
+  $("#c-" + k).addEventListener("change", e => salvarCfg({ [k]: e.target.checked }, "Salvo")));
+$("#c-prazo").addEventListener("change", e => salvarCfg({ prazo: e.target.value }, "Data limite salva"));
+$("#btn-salvar-msg").addEventListener("click", () => salvarCfg({ msgEnvio: $("#c-msgEnvio").value.trim() }, "Mensagem salva"));
+
+/* ---------------- enviar / copiar ---------------- */
+$("#btn-enviar").addEventListener("click", async () => {
+  const texto = (cfg.msgEnvio || PADRAO.msgEnvio) + "\n" + URL_CONVITE;
+  if (navigator.share) { try { await navigator.share({ text: texto }); return; } catch (e) { if (e.name === "AbortError") return; } }
+  window.open("https://wa.me/?text=" + encodeURIComponent(texto), "_blank", "noopener");
+});
+$("#btn-copiar").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(URL_CONVITE); aviso("Link copiado"); } catch { prompt("Copie o link:", URL_CONVITE); }
+});
+
+document.addEventListener("keydown", e => { if (e.key === "Escape") $$(".modal-fundo:not(.hide)").forEach(m => { if (m.id !== "m-corte") m.classList.add("hide"); }); });
+</script>
+</body>
+</html>

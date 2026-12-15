@@ -1,0 +1,52 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == 'admin@jardimdaalice.com';
+    }
+    match /config/{doc} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /fotos/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /fotosOrig/{id} {
+      allow read, write: if isAdmin();
+    }
+    match /convidados/{id} {
+      allow read, write: if isAdmin();
+    }
+    match /rsvps/{id} {
+      allow create: if isAdmin() || (
+        request.resource.data.keys().hasOnly(['nome','vai','acompanhantes','nomesAcomp','criadoEm'])
+        && request.resource.data.nome is string
+        && request.resource.data.nome.size() > 0
+        && request.resource.data.nome.size() <= 80
+        && request.resource.data.vai is bool
+        && (!('acompanhantes' in request.resource.data)
+            || (request.resource.data.acompanhantes is int
+                && request.resource.data.acompanhantes >= 0
+                && request.resource.data.acompanhantes <= 15))
+        && (!('nomesAcomp' in request.resource.data)
+            || (request.resource.data.nomesAcomp is string
+                && request.resource.data.nomesAcomp.size() <= 300)));
+      allow read, update, delete: if isAdmin();
+    }
+    match /recados/{id} {
+      allow create: if isAdmin() || (
+        request.resource.data.keys().hasOnly(['nome','texto','modo','criadoEm'])
+        && request.resource.data.modo == 'auto'
+        && request.resource.data.nome is string
+        && request.resource.data.nome.size() > 0
+        && request.resource.data.nome.size() <= 80
+        && request.resource.data.texto is string
+        && request.resource.data.texto.size() > 0
+        && request.resource.data.texto.size() <= 300);
+      allow read: if isAdmin() || resource.data.modo in ['auto', 'fixado'];
+      allow update, delete: if isAdmin();
+    }
+  }
+}
