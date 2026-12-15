@@ -538,7 +538,7 @@ function fmtData(dh) {
 function prazoFechado() {
   if (!cfg) return false;
   if (cfg.confirmacaoAtiva === false) return true;
-  return !!(cfg.usarPrazo && cfg.prazo && new Date() > new Date(cfg.prazo + "T23:59:59"));
+  return !!(cfg.usarPrazo && cfg.prazo && new Date() > new Date(cfg.prazo + "T23:59:59-03:00"));
 }
 async function aplicar() {
   const c = cfg;
@@ -611,7 +611,7 @@ onSnapshot(doc(db, "config", "nomes"), s => {
 
 /* ---------- contagem regressiva ---------- */
 function conta() {
-  const alvo = new Date(cfg?.dataHora || "2027-01-17T15:00");
+  const alvo = new Date((cfg?.dataHora || "2027-01-17T15:00").slice(0, 16) + ":00-03:00");
   let ms = alvo - new Date();
   if (ms <= 0) { ["cd-d", "cd-h", "cd-m", "cd-s"].forEach(i => txt(i, "00")); return; }
   const d = Math.floor(ms / 864e5); ms -= d * 864e5;

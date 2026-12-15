@@ -22,9 +22,12 @@ const estRef = db.collection('sistema').doc('notif');
 const est = (await estRef.get()).data();
 if (!est || !est.ultimo) { await estRef.set({ ultimo: admin.firestore.Timestamp.now() }); console.log('Primeira execução: avisos a partir de agora.'); process.exit(0); }
 
-const snap = await db.collection('rsvps').where('criadoEm', '>', est.ultimo).orderBy('criadoEm').get();
+const snap = await db.collection('rsvps').where('criadoEm', '>', est.ultimo).where('criadoEm', '<=', admin.firestore.Timestamp.now()).orderBy('criadoEm').get();
 if (snap.empty) { console.log('Nenhuma resposta nova.'); process.exit(0); }
-const ultimo = snap.docs[snap.docs.length - 1].data().criadoEm;
+// nunca avança o marcador para depois de agora (protege contra uma data futura gravada por engano)
+const agora = admin.firestore.Timestamp.now();
+const ultDoc = snap.docs[snap.docs.length - 1].data().criadoEm;
+const ultimo = ultDoc && ultDoc.toMillis() < agora.toMillis() ? ultDoc : agora;
 const ehAcomp = r => /^Acompanhante de /.test(r.nomesAcomp || '');
 const novos = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(r => r.origem !== 'painel' && !ehAcomp(r));
 
