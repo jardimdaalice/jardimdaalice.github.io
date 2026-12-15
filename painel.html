@@ -193,6 +193,32 @@ td.acs{white-space:nowrap;text-align:right}
 .instalar .t{flex:1;min-width:0;font-size:13px;color:var(--txt2)}
 .instalar .t b{display:block;color:var(--rosa);font-size:15px}
 .passos{margin:12px 0 0;padding-left:20px;line-height:1.7}
+/* ---------- músicas ---------- */
+.mus{display:flex;align-items:center;gap:12px;padding:14px;border:1.5px solid var(--linha);border-radius:16px;background:var(--branco)}
+.mus+.mus{margin-top:10px}
+.mus.ativa{border-color:var(--rosa-md);background:#FFFBFC}
+.mus .info{flex:1;min-width:0}
+.mus .info b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mus .info span{font-size:12px;color:var(--txt2)}
+.mus .bts{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.play{width:46px;height:46px;border-radius:50%;border:0;background:var(--lilas-cl);color:var(--lilas);display:flex;align-items:center;justify-content:center;flex:none}
+.play svg{width:20px;height:20px}
+.play.on{background:var(--rosa);color:#fff}
+.onda{position:relative;height:110px;border-radius:14px;background:var(--rosa-cl);overflow:hidden;touch-action:none;margin:14px 0 6px;user-select:none;-webkit-user-select:none}
+.onda canvas{position:absolute;inset:0;width:100%;height:100%}
+.onda .sel{position:absolute;top:0;bottom:0;background:rgba(194,92,130,.16);border-left:3px solid var(--rosa);border-right:3px solid var(--rosa)}
+.onda .alca{position:absolute;top:0;bottom:0;width:36px;margin-left:-18px;cursor:ew-resize;display:flex;align-items:center;justify-content:center}
+.onda .alca i{width:16px;height:40px;border-radius:8px;background:var(--rosa);box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.onda .cab{position:absolute;top:0;bottom:0;width:2px;background:var(--lilas);pointer-events:none}
+.tempos{display:flex;justify-content:space-between;font-size:12px;color:var(--txt2)}
+.ajuste{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.ajuste .bx{background:var(--lilas-cl);border-radius:14px;padding:10px;text-align:center}
+.ajuste .bx b{display:block;font-size:12px;color:var(--lilas);margin-bottom:4px}
+.ajuste .bx .t{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:600}
+.ajuste .bx .lin{display:flex;gap:6px;justify-content:center;margin-top:6px}
+.ajuste .bx .lin button{min-width:44px;min-height:38px;border-radius:12px;border:1.5px solid var(--lilas-md);background:#fff;color:var(--lilas);font-weight:800;font-size:13px}
+.barra-prog{height:8px;border-radius:4px;background:var(--rosa-cl);overflow:hidden;margin-top:10px}
+.barra-prog i{display:block;height:100%;width:0;background:var(--rosa);transition:width .2s}
 /* ---------- aviso ---------- */
 #aviso{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--txt);color:#fff;border-radius:14px;padding:12px 18px;font-weight:700;opacity:0;transition:.25s;z-index:80;max-width:calc(100vw - 32px);text-align:center}
 #aviso.on{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -240,6 +266,7 @@ td.acs{white-space:nowrap;text-align:right}
     <button class="nav-item" data-sec="convidados"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16.5 14.2c2.9.2 5 2.2 5 5.3"/></svg>Convidados<span class="cont" id="cont-conv">0</span></button>
     <button class="nav-item" data-sec="recados"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H9l-5 4z"/></svg>Recados<span class="cont" id="cont-rec">0</span></button>
     <button class="nav-item" data-sec="fotos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg>Fotos</button>
+    <button class="nav-item" data-sec="musicas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.5"/><circle cx="17" cy="16" r="2.5"/></svg>Músicas</button>
     <button class="nav-item" data-sec="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Informações</button>
     <button class="nav-item" data-sec="config"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Configurações</button>
     <div class="rodape">
@@ -351,6 +378,28 @@ td.acs{white-space:nowrap;text-align:right}
         </div>
         <div class="fotos-grid" id="fotos-grid"></div>
         <input type="file" id="input-foto" accept="image/*" multiple class="hide">
+      </section>
+
+      <!-- ===== MÚSICAS ===== -->
+      <section data-pag="musicas" class="hide">
+        <div class="titulo-sec">
+          <div><h2>Músicas</h2><p>Escolha a música que toca quando o portão abre.</p></div>
+          <button class="btn" id="btn-up-mus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Enviar música do celular</button>
+        </div>
+        <div class="card">
+          <h3>Tocando no convite</h3>
+          <p style="margin:0 0 12px;font-weight:800;color:var(--rosa)" id="mus-atual"></p>
+          <div class="campo" style="margin:0"><label>Volume no convite</label>
+            <div class="seg" role="group" aria-label="Volume da música" id="mus-vol">
+              <button data-vol="0.35">Baixo</button><button data-vol="0.6">Médio</button><button data-vol="0.9">Alto</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Biblioteca</h3>
+          <div id="lista-mus"></div>
+        </div>
+        <input type="file" id="input-mus" accept="audio/*,.mp3,.m4a,.aac,.wav" class="hide">
       </section>
 
       <!-- ===== INFORMAÇÕES ===== -->
@@ -502,6 +551,30 @@ td.acs{white-space:nowrap;text-align:right}
   </div>
 </div>
 
+<div class="modal-fundo hide" id="m-mus" role="dialog" aria-modal="true" aria-labelledby="m-mus-t">
+  <div class="modal">
+    <h3 id="m-mus-t">Escolher o trecho</h3>
+    <p style="margin:0;color:var(--txt2);font-size:13px;line-height:1.5">Arraste as alças rosas para marcar o começo e o fim. Toque em ▶ para ouvir o trecho e ajuste até ficar do seu jeito.</p>
+    <div class="campo" id="mm-nome-box" style="margin-top:14px"><label for="mm-nome">Nome da música</label><input type="text" id="mm-nome" maxlength="60"></div>
+    <div class="onda" id="mm-onda"><canvas id="mm-canvas"></canvas><div class="sel" id="mm-sel"></div><div class="cab" id="mm-cab"></div><div class="alca" id="mm-a1" role="slider" aria-label="Começo do trecho" tabindex="0"><i></i></div><div class="alca" id="mm-a2" role="slider" aria-label="Fim do trecho" tabindex="0"><i></i></div></div>
+    <div class="tempos"><span>0:00</span><span id="mm-dur">0:00</span></div>
+    <div class="ajuste">
+      <div class="bx"><b>Começo</b><div class="t" id="mm-t1">0:00</div><div class="lin"><button type="button" data-aj="1" data-d="-1" aria-label="Começo 1 segundo antes">−1s</button><button type="button" data-aj="1" data-d="1" aria-label="Começo 1 segundo depois">+1s</button></div></div>
+      <div class="bx"><b>Fim</b><div class="t" id="mm-t2">0:00</div><div class="lin"><button type="button" data-aj="2" data-d="-1" aria-label="Fim 1 segundo antes">−1s</button><button type="button" data-aj="2" data-d="1" aria-label="Fim 1 segundo depois">+1s</button></div></div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px">
+      <button type="button" class="btn sec" id="mm-play">▶ Ouvir o trecho</button>
+      <button type="button" class="btn borda" id="mm-fim">Ouvir o final</button>
+    </div>
+    <p style="margin:10px 0 0;text-align:center;font-size:13px;color:var(--txt2)" id="mm-info"></p>
+    <div class="barra-prog hide" id="mm-prog"><i></i></div>
+    <div class="rod">
+      <button type="button" class="btn borda" id="mm-cancelar">Cancelar</button>
+      <button type="button" class="btn" id="mm-ok">Salvar e usar no convite</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-fundo hide" id="m-ios" role="dialog" aria-modal="true" aria-labelledby="m-ios-t">
   <div class="modal">
     <h3 id="m-ios-t">Colocar na tela inicial</h3>
@@ -570,7 +643,7 @@ function quando(ms) {
 function abrir(id) { $(id).classList.remove("hide"); }
 function fechar(id) { $(id).classList.add("hide"); }
 $$("[data-fechar]").forEach(b => b.addEventListener("click", () => b.closest(".modal-fundo").classList.add("hide")));
-$$(".modal-fundo").forEach(m => m.addEventListener("click", e => { if (e.target === m && m.id !== "m-corte") m.classList.add("hide"); }));
+$$(".modal-fundo").forEach(m => m.addEventListener("click", e => { if (e.target === m && m.id !== "m-corte" && m.id !== "m-mus") m.classList.add("hide"); }));
 
 /* ---------------- relevância dos recados ---------------- */
 const CARINHO = ["alice", "amor", "deus", "abencoe", "abencoa", "bencao", "bencaos", "parabens", "feliz", "felicidade", "saude", "princesa", "florzinha", "flor", "linda", "luz", "carinho", "vida", "sonho", "ilumine", "proteja", "alegria", "sorriso", "anjo", "presente", "aninho", "familia", "orgulho", "crescer", "cresca"];
@@ -635,7 +708,7 @@ function iniciar() {
     marcaSync(snap);
     if (!snap.exists() && !snap.metadata.fromCache) { setDoc(doc(db, "config", "festa"), { ...PADRAO, atualizadoEm: serverTimestamp() }); return; }
     if (snap.exists() && snap.data().msgEnvio === MSG_ANTIGA) salvarCfg({ msgEnvio: PADRAO.msgEnvio });
-    if (snap.exists()) { cfg = { ...PADRAO, ...snap.data() }; pintarConfig(); pintarFotos(); pintarRecados(); }
+    if (snap.exists()) { cfg = { ...PADRAO, ...snap.data() }; pintarConfig(); pintarFotos(); pintarRecados(); pintarMusicas(); }
   }));
   desligar.push(onSnapshot(collection(db, "convidados"), s => { convidados = s.docs.map(d => ({ id: d.id, ...d.data() })); sincNomes(); pintarTudo(); }));
   let primeiraR = true;
@@ -651,6 +724,7 @@ function iniciar() {
   }));
   desligar.push(onSnapshot(doc(db, "config", "vapid"), s => { vapidPub = s.exists() ? s.data().publicKey : null; pintarNotif(); if (vapidPub && window.Notification?.permission === "granted" && lerLS("alice-push") !== vapidPub) inscrever(false); }, () => {}));
   desligar.push(onSnapshot(collection(db, "recados"), s => { recados = s.docs.map(d => ({ id: d.id, ...d.data() })); pintarRecados(); }));
+  desligar.push(onSnapshot(collection(db, "musicas"), s => { musEnviadas = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((x, y) => ts(x.criadoEm) - ts(y.criadoEm)); pintarMusicas(); }, () => {}));
   desligar.push(onSnapshot(collection(db, "fotos"), s => {
     fotos = s.docs.map(d => ({ id: d.id, ...d.data() })); pintarFotos();
     if (s.empty && !s.metadata.fromCache) semear();
@@ -692,7 +766,7 @@ function sincNomes() {
 }
 
 /* ---------------- navegação ---------------- */
-const NOMES = { resumo: "Resumo", convite: "Ver convite", convidados: "Convidados", recados: "Recados", fotos: "Fotos", info: "Informações", config: "Configurações" };
+const NOMES = { resumo: "Resumo", convite: "Ver convite", musicas: "Músicas", convidados: "Convidados", recados: "Recados", fotos: "Fotos", info: "Informações", config: "Configurações" };
 function irPara(sec) {
   if (!NOMES[sec]) sec = "resumo";
   $$("[data-pag]").forEach(p => p.classList.toggle("hide", p.dataset.pag !== sec));
@@ -1142,6 +1216,186 @@ $("#btn-enviar").addEventListener("click", async () => {
 });
 $("#btn-copiar").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText(URL_CONVITE); aviso("Link copiado"); } catch { prompt("Copie o link:", URL_CONVITE); }
+});
+
+/* ---------------- músicas ---------------- */
+const MUS_FIXAS = [
+  { id: "caixinha", nome: "Caixinha de música", desc: "Melodia do convite (leve, carrega na hora)" },
+  { id: "valsa", nome: "Valsa das Borboletas", src: "musicas/valsa-das-borboletas.mp3", desc: "Original · Picsart" },
+  { id: "ninar", nome: "Ninar no Jardim", src: "musicas/ninar-no-jardim.mp3", desc: "Original · Picsart" },
+  { id: "manha", nome: "Manhã de Flores", src: "musicas/manha-de-flores.mp3", desc: "Original · Picsart" }
+];
+let musEnviadas = [], tocandoPrev = null, actxP = null;
+const mmss = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+function actx() { if (!actxP) actxP = new (window.AudioContext || window.webkitAudioContext)(); if (actxP.state === "suspended") actxP.resume(); return actxP; }
+function todasMus() { return [...MUS_FIXAS, ...musEnviadas.map(m => ({ id: m.id, nome: m.nome, enviada: true, dur: m.duracao, desc: "Enviada do celular · " + mmss(m.duracao || 0) }))]; }
+function musCfg() { return cfg.musica || { id: "caixinha" }; }
+function pintarMusicas() {
+  const mc = musCfg(), L = todasMus(), at = L.find(m => m.id === mc.id) || L[0];
+  $("#mus-atual").textContent = "🎵 " + at.nome + (mc.fim ? ` (trecho ${mmss(mc.inicio || 0)} a ${mmss(mc.fim)})` : "");
+  const vol = String(cfg.musicaVolume ?? 0.6);
+  $$("#mus-vol button").forEach(b => b.classList.toggle("ativo", b.dataset.vol === vol));
+  $("#lista-mus").innerHTML = L.map(m => `
+    <div class="mus ${m.id === mc.id ? "ativa" : ""}">
+      <button class="play ${tocandoPrev?.id === m.id ? "on" : ""}" data-ouvir="${esc(m.id)}" aria-label="Ouvir ${esc(m.nome)}">${tocandoPrev?.id === m.id ? '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>' : '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>'}</button>
+      <div class="info"><b>${esc(m.nome)}</b><span>${esc(m.desc || "")}</span>${m.id === mc.id ? '<div><span class="st vai" style="margin-top:4px">Tocando no convite</span></div>' : ""}</div>
+      <div class="bts">
+        ${m.id === mc.id ? "" : `<button class="btn peq" data-usar="${esc(m.id)}">Usar no convite</button>`}
+        ${m.id !== "caixinha" ? `<button class="btn sec peq" data-trecho="${esc(m.id)}">Ajustar trecho</button>` : ""}
+        ${m.enviada ? `<button class="btn perigo peq" data-delmus="${esc(m.id)}">Excluir</button>` : ""}
+      </div>
+    </div>`).join("");
+  $$("[data-ouvir]").forEach(b => b.addEventListener("click", () => ouvir(b.dataset.ouvir)));
+  $$("[data-usar]").forEach(b => b.addEventListener("click", () => { pararPrev(); salvarCfg({ musica: { id: b.dataset.usar } }, "Música do convite trocada"); }));
+  $$("[data-trecho]").forEach(b => b.addEventListener("click", () => ajustarTrecho(b.dataset.trecho)));
+  $$("[data-delmus]").forEach(b => b.addEventListener("click", async () => {
+    const m = musEnviadas.find(x => x.id === b.dataset.delmus); if (!m || !confirm(`Excluir "${m.nome}"? Isso não pode ser desfeito.`)) return;
+    if (musCfg().id === m.id) await salvarCfg({ musica: { id: "caixinha" } });
+    const bt = writeBatch(db); for (let i = 0; i < (m.partes || 0); i++) bt.delete(doc(db, "musicasPartes", m.id + "_" + i)); bt.delete(doc(db, "musicas", m.id)); await bt.commit();
+    aviso("Música excluída");
+  }));
+}
+$$("#mus-vol button").forEach(b => b.addEventListener("click", () => salvarCfg({ musicaVolume: Number(b.dataset.vol) }, "Volume salvo")));
+
+const cacheBuf = new Map();
+async function bufDe(id) {
+  if (cacheBuf.has(id)) return cacheBuf.get(id);
+  const p = (async () => {
+    const f = MUS_FIXAS.find(m => m.id === id);
+    let ab;
+    if (f) ab = await (await fetch(f.src)).arrayBuffer();
+    else {
+      const m = musEnviadas.find(x => x.id === id);
+      const partes = await Promise.all([...Array(m.partes).keys()].map(i => getDoc(doc(db, "musicasPartes", id + "_" + i)).then(s => s.data().d)));
+      const bin = atob(partes.join("")); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); ab = u.buffer;
+    }
+    return await actx().decodeAudioData(ab);
+  })();
+  cacheBuf.set(id, p); p.catch(() => cacheBuf.delete(id)); return p;
+}
+function pararPrev() { if (tocandoPrev) { try { tocandoPrev.src.stop(); } catch {} tocandoPrev = null; pintarMusicas(); } }
+async function ouvir(id) {
+  if (tocandoPrev?.id === id) { pararPrev(); return; }
+  pararPrev();
+  if (id === "caixinha") { aviso('A caixinha toca no convite. Abra em "Ver convite" para ouvir.'); return; }
+  try {
+    aviso("Carregando a música…");
+    const buf = await bufDe(id), c = actx(), mc = musCfg();
+    const ini = mc.id === id && mc.inicio ? mc.inicio : 0, fim = mc.id === id && mc.fim ? mc.fim : buf.duration;
+    const src = c.createBufferSource(); src.buffer = buf; src.connect(c.destination);
+    src.start(0, ini, fim - ini); src.onended = () => { if (tocandoPrev?.src === src) { tocandoPrev = null; pintarMusicas(); } };
+    tocandoPrev = { id, src }; pintarMusicas();
+  } catch (e) { console.error(e); aviso("Não consegui tocar essa música"); }
+}
+
+/* ---- recorte de trecho ---- */
+function picos(buf, n) {
+  const ch = buf.getChannelData(0), passo = Math.floor(ch.length / n), out = [];
+  for (let i = 0; i < n; i++) { let m = 0; for (let j = i * passo; j < (i + 1) * passo; j += 32) { const v = Math.abs(ch[j]); if (v > m) m = v; } out.push(m); }
+  return out;
+}
+function trecho(buf, opts) {
+  return new Promise(resolve => {
+    const dur = buf.duration, MAX = 180;
+    let a = opts.inicio ?? 0, b = opts.fim ?? Math.min(dur, 60);
+    if (b - a > MAX) b = a + MAX;
+    const onda = $("#mm-onda"), cv = $("#mm-canvas");
+    $("#mm-nome-box").classList.toggle("hide", !opts.comNome); $("#mm-nome").value = opts.nome || "";
+    $("#mm-ok").textContent = opts.comNome ? "Salvar e usar no convite" : "Salvar trecho e usar no convite";
+    $("#mm-dur").textContent = mmss(dur); $("#mm-prog").classList.add("hide"); $("#mm-ok").disabled = false;
+    let pk = null, fonte = null, t0 = 0, iniPlay = 0, raf = 0;
+    function desenha() {
+      const W = onda.clientWidth, H = onda.clientHeight, dpr = devicePixelRatio || 1;
+      cv.width = W * dpr; cv.height = H * dpr; const g = cv.getContext("2d"); g.scale(dpr, dpr);
+      if (!pk) pk = picos(buf, 160);
+      const bw = W / pk.length; g.fillStyle = "#E58FA8";
+      pk.forEach((v, i) => { const h = Math.max(2, v * (H - 16)); g.fillRect(i * bw + 1, (H - h) / 2, Math.max(1, bw - 2), h); });
+      pos();
+    }
+    function pos() {
+      const W = onda.clientWidth;
+      $("#mm-a1").style.left = (a / dur * W) + "px"; $("#mm-a2").style.left = (b / dur * W) + "px";
+      const s = $("#mm-sel"); s.style.left = (a / dur * W) + "px"; s.style.width = ((b - a) / dur * W) + "px";
+      $("#mm-t1").textContent = mmss(a); $("#mm-t2").textContent = mmss(b);
+      $("#mm-info").textContent = "Duração do trecho: " + mmss(b - a) + (b - a >= MAX ? " (máximo de 3 min)" : "") + " · No convite, o trecho repete sem parar.";
+    }
+    function lim(v, q) {
+      if (q === 1) a = Math.max(0, Math.min(v, b - 3)), b - a > MAX && (b = a + MAX);
+      else b = Math.min(dur, Math.max(v, a + 3)), b - a > MAX && (a = b - MAX);
+      pos();
+    }
+    function parar() { if (fonte) { try { fonte.stop(); } catch {} fonte = null; } cancelAnimationFrame(raf); $("#mm-cab").style.display = "none"; $("#mm-play").textContent = "▶ Ouvir o trecho"; }
+    function tocar(de, ate) {
+      parar(); pararPrev(); const c = actx();
+      fonte = c.createBufferSource(); fonte.buffer = buf; fonte.connect(c.destination);
+      fonte.start(0, de, ate - de); t0 = c.currentTime; iniPlay = de; $("#mm-play").textContent = "■ Parar";
+      fonte.onended = () => parar();
+      const cab = $("#mm-cab"); cab.style.display = "block";
+      (function anda() { const t = iniPlay + (c.currentTime - t0); cab.style.left = (t / dur * onda.clientWidth) + "px"; if (fonte) raf = requestAnimationFrame(anda); })();
+    }
+    function arrasta(el, q) {
+      el.onpointerdown = e => { e.preventDefault(); el.setPointerCapture(e.pointerId); const r = onda.getBoundingClientRect();
+        el.onpointermove = ev => lim((ev.clientX - r.left) / r.width * dur, q);
+        el.onpointerup = () => { el.onpointermove = null; if (q === 1) tocar(a, Math.min(b, a + 6)); else tocar(Math.max(a, b - 5), b); }; };
+      el.onkeydown = e => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); lim((q === 1 ? a : b) + (e.key === "ArrowLeft" ? -1 : 1), q); } };
+    }
+    arrasta($("#mm-a1"), 1); arrasta($("#mm-a2"), 2);
+    $$("[data-aj]").forEach(bt => bt.onclick = () => { const q = Number(bt.dataset.aj), d = Number(bt.dataset.d); lim((q === 1 ? a : b) + d, q); if (q === 1) tocar(a, Math.min(b, a + 5)); else tocar(Math.max(a, b - 5), b); });
+    $("#mm-play").onclick = () => fonte ? parar() : tocar(a, b);
+    $("#mm-fim").onclick = () => tocar(Math.max(a, b - 6), b);
+    const fim = r => { parar(); removeEventListener("resize", desenha); fechar("#m-mus"); resolve(r); };
+    $("#mm-cancelar").onclick = () => fim(null);
+    $("#mm-ok").onclick = () => { parar(); if (opts.comNome && !$("#mm-nome").value.trim()) { $("#mm-nome").focus(); aviso("Dê um nome para a música"); return; } resolve({ inicio: a, fim: b, nome: $("#mm-nome").value.trim(), fechar: () => fim(null) }); };
+    abrir("#m-mus"); addEventListener("resize", desenha); requestAnimationFrame(desenha);
+  });
+}
+async function ajustarTrecho(id) {
+  pararPrev(); aviso("Carregando a música…");
+  try {
+    const buf = await bufDe(id), mc = musCfg();
+    const r = await trecho(buf, { inicio: mc.id === id ? mc.inicio : 0, fim: mc.id === id ? mc.fim : undefined });
+    if (!r) return; r.fechar();
+    await salvarCfg({ musica: { id, inicio: Math.round(r.inicio * 10) / 10, fim: Math.round(r.fim * 10) / 10 } }, "Trecho salvo e em uso no convite");
+  } catch (e) { console.error(e); aviso("Não consegui abrir essa música"); }
+}
+async function mp3(buf, ini, fim, prog) {
+  await carregarScript("https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js");
+  const sr = buf.sampleRate, i0 = Math.floor(ini * sr), i1 = Math.floor(fim * sr), n = i1 - i0;
+  const chs = [...Array(buf.numberOfChannels).keys()].map(c => buf.getChannelData(c));
+  const fi = Math.floor(sr * 1), fo = Math.floor(sr * 2);
+  const pcm = new Int16Array(n);
+  for (let i = 0; i < n; i++) {
+    let v = 0; for (const c of chs) v += c[i0 + i]; v /= chs.length;
+    const g = Math.min(1, i / fi, (n - i) / fo); v *= g;
+    pcm[i] = Math.max(-32768, Math.min(32767, v * 32767));
+  }
+  const enc = new lamejs.Mp3Encoder(1, sr, 96), out = [], B = 1152;
+  for (let i = 0; i < n; i += B) {
+    const m = enc.encodeBuffer(pcm.subarray(i, i + B)); if (m.length) out.push(m);
+    if (i % (B * 200) === 0) { prog(i / n); await new Promise(r => setTimeout(r)); }
+  }
+  const f = enc.flush(); if (f.length) out.push(f); prog(1);
+  return new Blob(out, { type: "audio/mpeg" });
+}
+$("#btn-up-mus").addEventListener("click", () => $("#input-mus").click());
+$("#input-mus").addEventListener("change", async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  if (f.size > 40 * 1024 * 1024) { aviso("Arquivo muito grande (máximo 40 MB)"); return; }
+  pararPrev(); aviso("Abrindo a música…");
+  let buf;
+  try { buf = await actx().decodeAudioData(await f.arrayBuffer()); } catch { aviso("Não consegui abrir esse arquivo. Tente um MP3 ou M4A."); return; }
+  const r = await trecho(buf, { comNome: true, nome: f.name.replace(/\.[^.]+$/, "").slice(0, 60) });
+  if (!r) return;
+  $("#mm-ok").disabled = true; $("#mm-prog").classList.remove("hide");
+  try {
+    const blob = await mp3(buf, r.inicio, r.fim, p => $("#mm-prog i").style.width = Math.round(p * 90) + "%");
+    const b64 = await new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(",")[1]); fr.readAsDataURL(blob); });
+    const T = 700000, partes = Math.ceil(b64.length / T), ref = doc(collection(db, "musicas"));
+    for (let i = 0; i < partes; i++) { await setDoc(doc(db, "musicasPartes", ref.id + "_" + i), { d: b64.slice(i * T, (i + 1) * T) }); $("#mm-prog i").style.width = (90 + Math.round((i + 1) / partes * 10)) + "%"; }
+    await setDoc(ref, { nome: r.nome, duracao: Math.round((r.fim - r.inicio) * 10) / 10, partes, criadoEm: serverTimestamp() });
+    await salvarCfg({ musica: { id: ref.id } });
+    r.fechar(); aviso("Música salva e em uso no convite 🎵");
+  } catch (err) { console.error(err); aviso("Não consegui salvar a música. Verifique a internet."); $("#mm-ok").disabled = false; $("#mm-prog").classList.add("hide"); }
 });
 
 /* ---------------- prévia ---------------- */

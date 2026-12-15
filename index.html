@@ -427,18 +427,42 @@ function agenda(){
     proxNota+=d*bat;passo++;
   }
 }
+function criaCtx(){
+  if(ctx)return;
+  ctx=new (window.AudioContext||window.webkitAudioContext)();mestre=ctx.createGain();mestre.gain.value=.55;
+  const c=ctx.createConvolver(),len=ctx.sampleRate*2.2,buf=ctx.createBuffer(2,len,ctx.sampleRate);
+  for(let ch=0;ch<2;ch++){const d=buf.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.5);}
+  c.buffer=buf;const seco=ctx.createGain(),mol=ctx.createGain();seco.gain.value=.75;mol.gain.value=.35;
+  mestre.connect(seco);seco.connect(ctx.destination);mestre.connect(c);c.connect(mol);mol.connect(ctx.destination);
+}
+/* música escolhida no painel (trecho que repete) */
+let faixa=null,fonteMus=null,caixinhaTocando=false;
+function iniciaCaixinha(){if(caixinhaTocando)return;caixinhaTocando=true;proxNota=ctx.currentTime+.1;timer=setInterval(agenda,80);}
+function paraCaixinha(){caixinhaTocando=false;clearInterval(timer);}
+function iniciaFaixa(){
+  paraCaixinha();if(fonteMus)return;
+  const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=faixa.buf;s.loop=true;s.loopStart=faixa.ini;s.loopEnd=faixa.fim;
+  g.gain.setValueAtTime(0,ctx.currentTime);g.gain.linearRampToValueAtTime(faixa.vol,ctx.currentTime+2);
+  s.connect(g);g.connect(ctx.destination);s.start(0,faixa.ini);fonteMus=s;
+}
+function paraFaixa(){if(fonteMus){try{fonteMus.stop();}catch(e){}fonteMus=null;}}
+window.definirMusica=async function(ab,ini,fim,vol){
+  criaCtx();
+  if(!ab){faixa=null;paraFaixa();if(tocando)iniciaCaixinha();return;}
+  try{
+    const buf=await ctx.decodeAudioData(ab);
+    const a=Math.max(0,Math.min(ini||0,buf.duration-1)),b=fim&&fim>a?Math.min(fim,buf.duration):buf.duration;
+    paraFaixa();faixa={buf,ini:a,fim:b,vol:vol||.6};
+    if(tocando)iniciaFaixa();
+  }catch(e){faixa=null;}
+};
 function ligaSom(){
   if(!musicaPermitida)return;
-  if(!ctx){
-    ctx=new (window.AudioContext||window.webkitAudioContext)();mestre=ctx.createGain();mestre.gain.value=.55;
-    const c=ctx.createConvolver(),len=ctx.sampleRate*2.2,buf=ctx.createBuffer(2,len,ctx.sampleRate);
-    for(let ch=0;ch<2;ch++){const d=buf.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.5);}
-    c.buffer=buf;const seco=ctx.createGain(),mol=ctx.createGain();seco.gain.value=.75;mol.gain.value=.35;
-    mestre.connect(seco);seco.connect(ctx.destination);mestre.connect(c);c.connect(mol);mol.connect(ctx.destination);
-  }
-  ctx.resume();if(tocando)return;tocando=true;proxNota=ctx.currentTime+.1;timer=setInterval(agenda,80);marcaSom();
+  criaCtx();ctx.resume();if(tocando)return;tocando=true;
+  if(faixa)iniciaFaixa();else if(!fonteMus)iniciaCaixinha();
+  marcaSom();
 }
-function desligaSom(){tocando=false;clearInterval(timer);if(ctx)ctx.suspend();marcaSom();}
+function desligaSom(){tocando=false;if(ctx)ctx.suspend();marcaSom();}
 function marcaSom(){const b=document.getElementById('som');b.classList.toggle('on',tocando);b.setAttribute('aria-pressed',tocando);b.setAttribute('aria-label',tocando?'Desligar música':'Ligar música');}
 document.getElementById('som').addEventListener('click',()=>{if(tocando)desligaSom();else{musicaPermitida=true;ligaSom();}});
 document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hidden)ctx.suspend();else if(tocando)ctx.resume();});
@@ -553,7 +577,25 @@ async function aplicar() {
     g.appendChild(w);
   });
 })();
-onSnapshot(doc(db, "config", "festa"), s => { if (s.exists()) { cfg = s.data(); aplicar(); } });
+const MUS_FIXAS = { valsa: "musicas/valsa-das-borboletas.mp3", ninar: "musicas/ninar-no-jardim.mp3", manha: "musicas/manha-de-flores.mp3" };
+let musChave = "";
+async function carregarMusica() {
+  const m = cfg.musica || { id: "caixinha" }, vol = Number(cfg.musicaVolume ?? 0.6);
+  const chave = JSON.stringify([m, vol]); if (chave === musChave) return; musChave = chave;
+  if (!m.id || m.id === "caixinha") { definirMusica(null); return; }
+  try {
+    let ab;
+    if (MUS_FIXAS[m.id]) ab = await (await fetch(MUS_FIXAS[m.id])).arrayBuffer();
+    else {
+      const meta = await getDoc(doc(db, "musicas", m.id)); if (!meta.exists()) { definirMusica(null); return; }
+      const n = meta.data().partes || 0;
+      const partes = await Promise.all([...Array(n).keys()].map(i => getDoc(doc(db, "musicasPartes", m.id + "_" + i)).then(x => x.data().d)));
+      const bin = atob(partes.join("")); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); ab = u.buffer;
+    }
+    if (chave === musChave) definirMusica(ab, m.inicio, m.fim, vol);
+  } catch (e) { console.warn("música", e); definirMusica(null); }
+}
+onSnapshot(doc(db, "config", "festa"), s => { if (s.exists()) { cfg = s.data(); aplicar(); carregarMusica(); } });
 onSnapshot(doc(db, "config", "nomes"), s => {
   nomes = s.exists() ? (s.data().nomes || []) : [];
   const dl = $("lista-nomes"); dl.textContent = "";

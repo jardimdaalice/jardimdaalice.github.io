@@ -16,6 +16,14 @@ service cloud.firestore {
     match /fotosOrig/{id} {
       allow read, write: if isAdmin();
     }
+    match /musicas/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /musicasPartes/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
     match /pushSubs/{id} {
       allow read, write: if isAdmin();
     }
