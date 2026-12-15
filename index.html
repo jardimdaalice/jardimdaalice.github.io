@@ -551,6 +551,7 @@ function prazoFechado() {
   return !!(cfg.usarPrazo && cfg.prazo && new Date() > new Date(cfg.prazo + "T23:59:59-03:00"));
 }
 async function aplicar() {
+  aplicar.vez = aplicar.vez || 0;
   const c = cfg;
   const idade = String(c.idade || "1 aninho").trim().split(/\s+/);
   if (c.dataHora) { window.dataFesta = c.dataHora; contagem(); }
@@ -571,8 +572,9 @@ async function aplicar() {
   if (pri) $("hero-foto").src = pri;
   if (por) $("foto").src = por;
   const gal = (c.galeria || []);
+  const vez = ++aplicar.vez;
   const imgs = await Promise.all(gal.map(foto));
-  const BORDAS = ["#F4A7B9", "#C9B3EA", "#F5B49B"];
+  if (vez !== aplicar.vez) return;
   const g = $("galeria"); g.textContent = "";
   imgs.filter(Boolean).forEach((src, i) => g.appendChild(itemGaleria(src, i)));
   const temGal = g.children.length > 0;
