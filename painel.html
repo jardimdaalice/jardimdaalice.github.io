@@ -505,7 +505,7 @@ td.acs{white-space:nowrap;text-align:right}
 <div class="modal-fundo hide" id="m-ios" role="dialog" aria-modal="true" aria-labelledby="m-ios-t">
   <div class="modal">
     <h3 id="m-ios-t">Colocar na tela inicial</h3>
-    <ol class="passos" id="passos-inst"></ol>
+    <div id="passos-inst"></div>
     <div class="rod"><button type="button" class="btn" data-fechar>Entendi</button></div>
   </div>
 </div>
@@ -1154,11 +1154,13 @@ const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform
 let promptInst = null;
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); promptInst = e; });
 $("#box-instalar").classList.toggle("hide", standalone);
-$("#btn-instalar").addEventListener("click", async () => {
-  if (promptInst) { promptInst.prompt(); const r = await promptInst.userChoice; if (r.outcome === "accepted") $("#box-instalar").classList.add("hide"); promptInst = null; return; }
-  $("#passos-inst").innerHTML = ios
-    ? "<li>Abra este painel no <b>Safari</b>.</li><li>Toque no botão <b>Compartilhar</b> (o quadrado com a seta para cima).</li><li>Role e toque em <b>Adicionar à Tela de Início</b>.</li><li>Toque em <b>Adicionar</b>. Pronto: o ícone da Alice aparece na tela do celular.</li>"
-    : "<li>Toque no menu <b>⋮</b> do navegador (canto de cima).</li><li>Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</li><li>Confirme. Pronto: o ícone da Alice aparece na tela do celular.</li>";
+$("#btn-instalar").addEventListener("click", () => {
+  const IOS = "<h4 style=\"margin:16px 0 4px;color:var(--rosa)\">No iPhone</h4><ol class=\"passos\"><li>Abra este painel no <b>Safari</b>.</li><li>Toque no botão <b>Compartilhar</b> (o quadrado com a seta para cima).</li><li>Role e toque em <b>Adicionar à Tela de Início</b>.</li><li>Toque em <b>Adicionar</b>.</li></ol>";
+  const AND = "<h4 style=\"margin:16px 0 4px;color:var(--lilas)\">No Android</h4><ol class=\"passos\"><li>Abra este painel no <b>Google Chrome</b>.</li><li>Toque nos <b>três pontinhos ⋮</b> no canto de cima, à direita.</li><li>Toque em <b>Instalar app</b> (ou <b>Adicionar à tela inicial</b>).</li><li>Toque em <b>Instalar</b> para confirmar.</li></ol>";
+  const fim = "<p style=\"margin:14px 0 0;color:var(--txt2);font-size:13px\">Pronto: o ícone rosa da Alice aparece na tela do celular. Toque nele para abrir o painel como app.</p>";
+  $("#passos-inst").innerHTML = (promptInst ? "<button type=\"button\" class=\"btn bloco\" id=\"btn-inst-agora\" style=\"margin-top:8px\">Instalar agora</button><p style=\"margin:10px 0 0;color:var(--txt2);font-size:13px;text-align:center\">ou siga o passo a passo:</p>" : "") + (ios ? IOS + AND : AND + IOS) + fim;
+  const b = $("#btn-inst-agora");
+  if (b) b.addEventListener("click", async () => { promptInst.prompt(); const r = await promptInst.userChoice; promptInst = null; fechar("#m-ios"); if (r.outcome === "accepted") $("#box-instalar").classList.add("hide"); });
   abrir("#m-ios");
 });
 let regSW = null;
