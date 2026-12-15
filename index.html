@@ -21,7 +21,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Parisienne&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,700&family=Nunito:wght@400;600;700;800&display=swap">
 <style>
-html,body{margin:0;background:#FFF6F8;-webkit-text-size-adjust:100%}
+html,body{margin:0;background:#FFF6F8;-webkit-text-size-adjust:100%;overflow-x:hidden;max-width:100%}
+#efeitos{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:30}
 body{overscroll-behavior-y:none}
 *{-webkit-tap-highlight-color:transparent}
 .oculto{display:none!important}
@@ -62,14 +63,14 @@ button{font-family:inherit}
 .brilho{animation:pisca 2.4s ease-in-out infinite}
 .brilho:nth-of-type(3n){animation-delay:-.8s}.brilho:nth-of-type(3n+1){animation-delay:-1.6s}
 @keyframes pisca{0%,100%{opacity:.25}50%{opacity:1}}
-.petala{position:fixed;top:-30px;z-index:30;pointer-events:none;animation:cai linear forwards}
+.petala{position:absolute;top:-30px;pointer-events:none;animation:cai linear forwards}
 @keyframes cai{0%{translate:0 0;rotate:0deg;opacity:0}8%{opacity:.95}50%{translate:var(--dx) 52vh}100%{translate:calc(var(--dx) * -0.4) 105vh;rotate:var(--r);opacity:.85}}
-.voo{position:fixed;z-index:31;pointer-events:none;width:34px;height:27px;animation:voa 3.4s cubic-bezier(.3,.6,.3,1) forwards}
+.voo{position:absolute;pointer-events:none;width:34px;height:27px;animation:voa 3.4s cubic-bezier(.3,.6,.3,1) forwards}
 .voo svg{width:100%;height:100%;animation:bate .22s ease-in-out infinite alternate}
 @keyframes voa{0%{translate:0 0;opacity:0;scale:.3}12%{opacity:1;scale:1}100%{translate:var(--vx) var(--vy);opacity:0;scale:.8}}
 
 /* ===== página ===== */
-#pagina{min-height:100vh;display:flex;justify-content:center;background:#FFF6F8}
+#pagina{min-height:100vh;display:flex;justify-content:center;background:#FFF6F8;overflow-x:hidden;width:100%}
 #pagina-zoom{width:390px}
 .revela,#pg>section,#pg>p{transition:opacity 1s ease,translate 1s cubic-bezier(.2,.7,.2,1)}
 .esconde{opacity:0;translate:0 26px}
@@ -106,6 +107,7 @@ button{font-family:inherit}
 .contador{display:flex;align-items:center;justify-content:center;gap:18px;margin:2px 0 18px}
 .contador button{width:48px;height:48px;border-radius:50%;border:2px solid #C9B3EA;background:#fff;color:#7B5BA6;font-size:24px;font-weight:800;cursor:pointer;line-height:1}
 .contador output{font-family:'Cormorant Garamond',serif;font-size:40px;font-weight:700;color:#C25C82;min-width:40px;text-align:center}
+.acomp-item label{color:#7B5BA6}
 .erro{color:#B4434F;font-size:13px;font-weight:700;margin:-8px 0 14px;min-height:0}
 .obrigado{text-align:center;padding:10px 0}
 .obrigado .script{font-family:'Parisienne',cursive;font-size:58px;color:#C25C82;line-height:1.1}
@@ -116,6 +118,7 @@ button{font-family:inherit}
 <body>
 <button id="som" aria-label="Ligar música" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12" fill="none" stroke="#7B5BA6" stroke-width="1.8"/><circle cx="7" cy="18" r="2.5" fill="#7B5BA6"/><circle cx="17" cy="16" r="2.5" fill="#7B5BA6"/></svg></button>
 
+<div id="efeitos" aria-hidden="true"></div>
 <div id="portal">
 <div id="moldura">
 <div id="palco" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #FFF6F8; font-family: 'Nunito', sans-serif; color: #5E3B5A">
@@ -324,10 +327,7 @@ button{font-family:inherit}
           <output id="v-acomp" aria-live="polite">0</output>
           <button type="button" id="v-mais" aria-label="Mais um acompanhante">+</button>
         </div>
-        <div id="v-nomes-box" class="oculto">
-          <label for="v-nomes">Nome dos acompanhantes (opcional)</label>
-          <textarea id="v-nomes" maxlength="300" placeholder="Ex.: Pedro, Maria (3 anos)"></textarea>
-        </div>
+        <div id="v-acomp-lista"></div>
       </div>
       <button class="bt" type="submit" id="v-ok">Confirmar presença</button>
     </form>
@@ -371,6 +371,7 @@ document.querySelector('.porta.dir').innerHTML=enfeite(0);
 const luz=document.createElement('div');luz.className='luz';document.getElementById('janela').appendChild(luz);
 
 /* ===== pétalas e borboletas ===== */
+const EF=document.getElementById('efeitos');
 const reduz=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const CORES=['#F4A7B9','#F9C9D6','#C9B3EA','#F5B49B','#FBD3DE'];
 let ritmo=1400;
@@ -382,9 +383,11 @@ function petala(){
   p.style.left=(Math.random()*100)+'vw';
   p.style.setProperty('--dx',(Math.random()*80-40)+'px');p.style.setProperty('--r',(Math.random()*720-360)+'deg');
   const d=7+Math.random()*6;p.style.animationDuration=d+'s';
-  document.body.appendChild(p);setTimeout(()=>p.remove(),d*1000+100);
+  EF.appendChild(p);setTimeout(()=>p.remove(),d*1000+100);
 }
-(function loop(){petala();setTimeout(loop,ritmo*(0.6+Math.random()*0.8));})();
+let petalasAtivas=true;
+function chuva(n,dur){for(let i=0;i<n;i++)setTimeout(petala,Math.random()*dur);}
+(function loop(){if(petalasAtivas)petala();setTimeout(loop,ritmo*(0.6+Math.random()*0.8));})();
 const BORB=[['#C9B3EA','#F4A7B9','#9C7CCB'],['#F4A7B9','#F5B49B','#D9708F'],['#9DC9EE','#C9B3EA','#7B9CC4'],['#FBD3DE','#C9B3EA','#C25C82']];
 function borboleta(x,y){
   if(reduz)return;
@@ -395,7 +398,7 @@ function borboleta(x,y){
   const ang=-Math.PI/2+(Math.random()-.5)*2.4,dist=240+Math.random()*220;
   v.style.setProperty('--vx',Math.cos(ang)*dist+'px');v.style.setProperty('--vy',Math.sin(ang)*dist+'px');
   v.style.animationDuration=(2.6+Math.random()*1.6)+'s';
-  document.body.appendChild(v);setTimeout(()=>v.remove(),4500);
+  EF.appendChild(v);setTimeout(()=>v.remove(),4500);
 }
 function revoada(n,x,y){for(let i=0;i<n;i++)setTimeout(()=>borboleta(x,y),i*150);}
 
@@ -458,10 +461,10 @@ function entrar(){
   estado=3;
   const pg=document.getElementById('pagina');pg.classList.remove('oculto');window.scrollTo(0,0);
   portal.classList.add('saindo');setTimeout(()=>portal.classList.add('oculto'),1200);
-  ritmo=2200;observa();
+  petalasAtivas=false;chuva(24,2500);observa();
   history.replaceState(null,'','#jardim');
 }
-if(location.hash==='#jardim'){portal.classList.add('oculto');document.getElementById('pagina').classList.remove('oculto');ritmo=2200;musicaPermitida=false;}
+if(location.hash==='#jardim'){portal.classList.add('oculto');document.getElementById('pagina').classList.remove('oculto');petalasAtivas=false;setTimeout(()=>chuva(24,2500),300);musicaPermitida=false;}
 
 /* revelar ao rolar */
 function observa(){
@@ -476,7 +479,7 @@ if(location.hash==='#jardim')observa();
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, doc, getDoc, onSnapshot, collection, query, where, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, getDoc, onSnapshot, collection, query, where, addDoc, serverTimestamp, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const app = initializeApp({
   apiKey: "AIzaSyAEJB0Wn2P1J3gPD2un_JALpyM_PMeBCc4",
   authDomain: "jardim-da-alice-cef5d.firebaseapp.com",
@@ -626,19 +629,30 @@ function pintarRsvp() {
   if (fech) { f.classList.remove("oculto"); f.style.cssText = "font-size:15px;line-height:1.5;color:#7A5A77"; f.textContent = "As confirmações foram encerradas. Para qualquer coisa, fale direto com a família 💕"; return; }
   if (r) {
     f.classList.remove("oculto"); f.style.cssText = "font-size:15px;line-height:1.5;font-weight:700;color:" + (r.vai ? "#2E7D5B" : "#7B5BA6");
-    f.textContent = r.vai ? `Presença confirmada, ${r.nome.split(" ")[0]}! 🌸 Se mudar algo, é só responder de novo.` : `Resposta enviada, ${r.nome.split(" ")[0]}. Se mudar de ideia, é só responder de novo.`;
+    f.textContent = r.vai ? `Presença confirmada, ${r.nome.split(" ")[0]}${(r.acomps || []).length ? " + " + r.acomps.length + " acompanhante(s)" : ""}! 🌸 Se mudar algo, é só responder de novo.` : `Resposta enviada, ${r.nome.split(" ")[0]}. Se mudar de ideia, é só responder de novo.`;
     $("btn-vou").textContent = r.vai ? "Mudar minha resposta" : "Agora eu vou!";
   } else { f.classList.add("oculto"); $("btn-vou").textContent = "Eu vou!"; }
 }
 let acomp = 0;
-function setAcomp(n) { acomp = Math.max(0, Math.min(15, n)); $("v-acomp").textContent = acomp; $("v-nomes-box").classList.toggle("oculto", acomp === 0); }
+function setAcomp(n, nomesIni) {
+  const lista = $("v-acomp-lista");
+  const atuais = nomesIni || [...lista.querySelectorAll("input")].map(i => i.value);
+  acomp = Math.max(0, Math.min(15, n)); $("v-acomp").textContent = acomp;
+  lista.textContent = "";
+  for (let i = 0; i < acomp; i++) {
+    const d = document.createElement("div"); d.className = "acomp-item";
+    d.innerHTML = `<label for="v-ac${i}">Nome do ${i + 1}º acompanhante</label><input id="v-ac${i}" maxlength="80" autocomplete="off">`;
+    d.querySelector("input").value = atuais[i] || ""; lista.appendChild(d);
+  }
+  if (!nomesIni && acomp > atuais.length) { const ult = lista.querySelector(`#v-ac${acomp - 1}`); ult && setTimeout(() => ult.focus(), 50); }
+}
 $("v-menos").onclick = () => setAcomp(acomp - 1); $("v-mais").onclick = () => setAcomp(acomp + 1);
 let ultimoFoco = null;
 function abrirModal(qual) {
   ultimoFoco = document.activeElement;
   ["f-vou", "f-nao", "f-fim"].forEach(i => $(i).classList.toggle("oculto", i !== qual));
   const r = lerResp();
-  if (qual === "f-vou") { $("v-nome").value = r?.nome || ""; setAcomp(r?.vai ? r.acompanhantes || 0 : 0); $("v-nomes").value = r?.nomesAcomp || ""; $("v-acomp-box").classList.toggle("oculto", cfg?.acompanhantes === false); $("v-erro").textContent = ""; }
+  if (qual === "f-vou") { $("v-nome").value = r?.nome || ""; const ac = r?.vai ? (r.acomps || []) : []; setAcomp(ac.length, ac); $("v-acomp-box").classList.toggle("oculto", cfg?.acompanhantes === false); $("v-erro").textContent = ""; }
   if (qual === "f-nao") { $("n-nome").value = r?.nome || ""; $("n-erro").textContent = ""; }
   $("modal").classList.add("on"); document.body.style.overflow = "hidden";
   setTimeout(() => { const el = $(qual).querySelector("input,button"); el && el.focus(); }, 350);
@@ -650,14 +664,19 @@ $("m-fechar").onclick = fecharModal; $("fim-ok").onclick = fecharModal;
 $("modal").addEventListener("click", e => { if (e.target.id === "modal") fecharModal(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && $("modal").classList.contains("on")) fecharModal(); });
 function naLista(nome) { const k = norm(nome); return nomes.some(n => norm(n) === k); }
-async function enviar(dados, erroId, btnId, fim) {
+async function enviar(dados, acomps, erroId, btnId, fim) {
   if (prazoFechado()) { $(erroId).textContent = "As confirmações foram encerradas."; return; }
   if (!dados.nome) { $(erroId).textContent = "Escreva seu nome 💕"; return; }
   if (cfg?.listaFechada && !naLista(dados.nome)) { $(erroId).textContent = "Não encontramos esse nome na lista. Escolha o seu nome nas sugestões ou fale com a família."; return; }
   $(btnId).disabled = true; $(erroId).textContent = "";
   try {
-    await addDoc(collection(db, "rsvps"), { ...dados, criadoEm: serverTimestamp() });
-    try { localStorage.setItem(CHAVE, JSON.stringify(dados)); } catch {}
+    const lote = writeBatch(db), quando = serverTimestamp();
+    const principal = { ...dados, acompanhantes: 0, criadoEm: quando };
+    if (acomps.length) principal.nomesAcomp = ("Com: " + acomps.join(", ")).slice(0, 300);
+    lote.set(doc(collection(db, "rsvps")), principal);
+    acomps.forEach(n => lote.set(doc(collection(db, "rsvps")), { nome: n, vai: dados.vai, acompanhantes: 0, nomesAcomp: ("Acompanhante de " + dados.nome).slice(0, 300), criadoEm: quando }));
+    await lote.commit();
+    try { localStorage.setItem(CHAVE, JSON.stringify({ nome: dados.nome, vai: dados.vai, acomps: dados.vai ? acomps : [] })); } catch {}
     pintarRsvp(); fim();
   } catch (e) { $(erroId).textContent = "Não consegui enviar. Verifique a internet e tente de novo."; }
   finally { $(btnId).disabled = false; }
@@ -665,17 +684,19 @@ async function enviar(dados, erroId, btnId, fim) {
 $("f-vou").addEventListener("submit", e => {
   e.preventDefault();
   const comAcomp = cfg?.acompanhantes !== false;
-  const d = { nome: $("v-nome").value.trim().slice(0, 80), vai: true, acompanhantes: comAcomp ? acomp : 0 };
-  const nm = $("v-nomes").value.trim(); if (comAcomp && acomp > 0 && nm) d.nomesAcomp = nm.slice(0, 300);
-  enviar(d, "v-erro", "v-ok", () => {
+  const acomps = comAcomp ? [...$("v-acomp-lista").querySelectorAll("input")].map(i => i.value.trim().slice(0, 80)) : [];
+  if (acomps.some(n => !n)) { $("v-erro").textContent = "Escreva o nome de cada acompanhante 💕"; const v = [...$("v-acomp-lista").querySelectorAll("input")].find(i => !i.value.trim()); v && v.focus(); return; }
+  const d = { nome: $("v-nome").value.trim().slice(0, 80), vai: true };
+  enviar(d, acomps, "v-erro", "v-ok", () => {
     $("fim-txt").textContent = "Sua presença está confirmada. A Alice te espera no jardim! 🌸🦋";
-    abrirModal("f-fim"); ritmo = 250; setTimeout(() => ritmo = 2200, 3500); revoada(10, innerWidth / 2, innerHeight * .55);
+    abrirModal("f-fim"); chuva(20, 2000); revoada(10, innerWidth / 2, innerHeight * .55);
   });
 });
 $("f-nao").addEventListener("submit", e => {
   e.preventDefault();
   const nome = $("n-nome").value.trim().slice(0, 80), msg = $("n-msg").value.trim().slice(0, 300);
-  enviar({ nome, vai: false }, "n-erro", "n-ok", async () => {
+  const antes = lerResp(); const acAntes = (antes && antes.vai && norm(antes.nome) === norm(nome)) ? (antes.acomps || []) : [];
+  enviar({ nome, vai: false }, acAntes, "n-erro", "n-ok", async () => {
     if (msg) { try { await addDoc(collection(db, "recados"), { nome, texto: msg, modo: "auto", criadoEm: serverTimestamp() }); } catch {} $("n-msg").value = ""; }
     $("fim-txt").textContent = "Obrigado por avisar! Vamos sentir sua falta 💕";
     abrirModal("f-fim");

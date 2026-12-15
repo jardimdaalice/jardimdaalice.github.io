@@ -113,7 +113,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--rosa-md);box-shadow:0
 
 /* ---------- tabela convidados ---------- */
 .tab-wrap{overflow-x:auto;margin:0 -20px;padding:0 20px}
-table{width:100%;border-collapse:collapse;min-width:620px}
+table{width:100%;border-collapse:collapse}
 th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--txt2);padding:10px 8px;border-bottom:2px solid var(--linha)}
 td{padding:12px 8px;border-bottom:1px solid var(--linha);vertical-align:top}
 td .nm{font-weight:800}
@@ -261,6 +261,11 @@ td.acs{white-space:nowrap;text-align:right}
       <!-- ===== RESUMO ===== -->
       <section data-pag="resumo">
         <div class="titulo-sec"><div><h2>Resumo</h2><p id="resumo-sub">Tudo atualiza sozinho, em todos os aparelhos.</p></div></div>
+        <div class="instalar hide" id="box-notif">
+          <img src="icone-192.png" alt="">
+          <div class="t"><b>Avisos de confirmação</b>Receba um aviso no celular quando alguém confirmar presença.</div>
+          <button class="btn peq" id="btn-notif2">Ativar</button>
+        </div>
         <div class="instalar oculto-app" id="box-instalar">
           <img src="icone-192.png" alt="">
           <div class="t"><b>Use o painel como app</b>Coloque na tela inicial do celular e abra com um toque.</div>
@@ -315,7 +320,7 @@ td.acs{white-space:nowrap;text-align:right}
           <div class="chips" id="chips-conv"></div>
           <div class="tab-wrap">
             <table>
-              <thead><tr><th>Nome</th><th>Vai?</th><th>Acompanhantes</th><th>Previstos</th><th></th></tr></thead>
+              <thead><tr><th>Nome</th><th>Vai?</th><th></th></tr></thead>
               <tbody id="tb-conv"></tbody>
             </table>
           </div>
@@ -416,6 +421,13 @@ td.acs{white-space:nowrap;text-align:right}
           </div>
         </div>
         <div class="card">
+          <h3>Notificações</h3>
+          <p style="margin:0 0 12px;color:var(--txt2);font-size:14px;line-height:1.5">Receba um aviso no celular sempre que alguém responder ao convite. Ative em cada aparelho (o seu e o da sua prima).</p>
+          <p style="margin:0 0 12px;font-weight:800" id="notif-status"></p>
+          <button class="btn" id="btn-notif">Ativar notificações</button>
+          <button class="btn sec" id="btn-notif-teste" style="margin-left:6px">Testar aviso</button>
+        </div>
+        <div class="card">
           <h3>Mensagem de envio</h3>
           <div class="campo"><label for="c-msgEnvio">Texto que vai junto com o link no WhatsApp</label><textarea id="c-msgEnvio" maxlength="600" style="min-height:220px"></textarea><span class="ajuda">O link do convite entra sozinho no final. *Asteriscos* deixam o texto em negrito no WhatsApp.</span></div>
           <button class="btn" id="btn-salvar-msg">Salvar mensagem</button>
@@ -431,8 +443,8 @@ td.acs{white-space:nowrap;text-align:right}
   <form class="modal" id="form-conv">
     <h3 id="m-conv-t">Convidado</h3>
     <div class="campo"><label for="cv-nome">Nome (ou família)</label><input type="text" id="cv-nome" maxlength="80" required></div>
-    <div class="grid2">
-      <div class="campo"><label for="cv-prev">Pessoas previstas</label><input type="number" id="cv-prev" min="1" max="30" value="1" inputmode="numeric"></div>
+    <input type="hidden" id="cv-prev" value="1">
+    <div>
       <div class="campo"><label for="cv-tel">WhatsApp (opcional)</label><input type="tel" id="cv-tel" maxlength="20" placeholder="(24) 99999-9999"></div>
     </div>
     <div class="campo"><label for="cv-status">Resposta</label>
@@ -441,9 +453,8 @@ td.acs{white-space:nowrap;text-align:right}
         <option value="vai">Vai</option>
         <option value="nao">Não vai</option>
       </select>
-      <span class="ajuda">Use quando a pessoa responder por mensagem ou ligação.</span>
+      <span class="ajuda">Use quando a pessoa responder por mensagem ou ligação. Cada acompanhante entra como um convidado separado.</span>
     </div>
-    <div class="campo" id="cv-acomp-box"><label for="cv-acomp">Acompanhantes</label><input type="number" id="cv-acomp" min="0" max="15" value="0" inputmode="numeric"></div>
     <div class="campo"><label for="cv-obs">Observação (opcional)</label><textarea id="cv-obs" maxlength="300"></textarea></div>
     <div class="rod">
       <button type="button" class="btn perigo hide" id="cv-excluir">Excluir</button>
@@ -628,7 +639,18 @@ function iniciar() {
     if (snap.exists()) { cfg = { ...PADRAO, ...snap.data() }; pintarConfig(); pintarFotos(); pintarRecados(); }
   }));
   desligar.push(onSnapshot(collection(db, "convidados"), s => { convidados = s.docs.map(d => ({ id: d.id, ...d.data() })); sincNomes(); pintarTudo(); }));
-  desligar.push(onSnapshot(collection(db, "rsvps"), s => { rsvps = s.docs.map(d => ({ id: d.id, ...d.data() })); pintarTudo(); }));
+  let primeiraR = true;
+  desligar.push(onSnapshot(collection(db, "rsvps"), s => {
+    rsvps = s.docs.map(d => ({ id: d.id, ...d.data() }));
+    if (!primeiraR) s.docChanges().forEach(ch => {
+      if (ch.type !== "added" || ch.doc.metadata.hasPendingWrites) return;
+      const r = ch.doc.data();
+      if (r.origem === "painel" || ehAcomp(r) || Date.now() - ts(r.criadoEm) > 120000) return;
+      avisarNovo({ id: ch.doc.id, ...r });
+    });
+    primeiraR = false; pintarTudo();
+  }));
+  desligar.push(onSnapshot(doc(db, "config", "vapid"), s => { vapidPub = s.exists() ? s.data().publicKey : null; pintarNotif(); if (vapidPub && window.Notification?.permission === "granted" && lerLS("alice-push") !== vapidPub) inscrever(false); }, () => {}));
   desligar.push(onSnapshot(collection(db, "recados"), s => { recados = s.docs.map(d => ({ id: d.id, ...d.data() })); pintarRecados(); }));
   desligar.push(onSnapshot(collection(db, "fotos"), s => {
     fotos = s.docs.map(d => ({ id: d.id, ...d.data() })); pintarFotos();
@@ -707,15 +729,17 @@ function linhas() {
   return out;
 }
 function status(l) { if (!l.r) return "esp"; return l.r.vai ? "vai" : "nao"; }
+const ehAcomp = r => /^Acompanhante de /.test(r?.nomesAcomp || "");
 function nomeL(l) { return l.c ? l.c.nome : l.r.nome; }
 
 function pintarResumo() {
   const L = linhas();
   const vao = L.filter(l => status(l) === "vai");
-  const acomp = vao.reduce((s, l) => s + (Number(l.r.acompanhantes) || 0), 0);
-  $("#n-conf").textContent = vao.length;
-  $("#n-acomp").textContent = acomp;
-  $("#n-total").textContent = vao.length + acomp;
+  const legado = vao.reduce((s, l) => s + (Number(l.r.acompanhantes) || 0), 0);
+  const acRows = vao.filter(l => ehAcomp(l.r)).length;
+  $("#n-conf").textContent = vao.length - acRows;
+  $("#n-acomp").textContent = acRows + legado;
+  $("#n-total").textContent = vao.length + legado;
   $("#n-nao").textContent = L.filter(l => status(l) === "nao").length;
   const esp = L.filter(l => status(l) === "esp").length;
   $("#aguardando-txt").textContent = convidados.length ? `${esp} convidado(s) da lista ainda não responderam.` : "Adicione os convidados na aba Convidados para acompanhar quem falta responder.";
@@ -724,33 +748,32 @@ function pintarResumo() {
   $("#atividade").innerHTML = ult.length ? ult.map(r => `
     <div class="linha">
       <span class="st ${r.vai ? "vai" : "nao"}">${r.vai ? "Vai" : "Não vai"}</span>
-      <div><b>${esc(r.nome)}</b>${r.vai && r.acompanhantes ? `<div class="ob" style="font-size:12px;color:var(--txt2)">+ ${Number(r.acompanhantes)} acompanhante(s)</div>` : ""}</div>
+      <div><b>${esc(r.nome)}</b>${r.nomesAcomp ? `<div style="font-size:12px;color:var(--txt2)">${esc(r.nomesAcomp)}</div>` : ""}</div>
       <span class="quando">${quando(ts(r.criadoEm))}</span>
     </div>`).join("") : `<div class="vazio">Nenhuma resposta ainda.</div>`;
 }
 
 function pintarConvidados() {
   const L = linhas();
-  const cont = { todos: L.length, vai: 0, nao: 0, esp: 0, fora: 0 };
-  L.forEach(l => { cont[status(l)]++; if (l.tipo === "fora") cont.fora++; });
-  const chips = [["todos", "Todos"], ["vai", "Vão"], ["nao", "Não vão"], ["esp", "Sem resposta"], ["fora", "Fora da lista"]];
+  const cont = { todos: L.length, vai: 0, nao: 0, esp: 0 };
+  L.forEach(l => { cont[status(l)]++; });
+  if (!cont[filtroConv] && filtroConv !== "todos") filtroConv = "todos";
+  const chips = [["todos", "Todos"], ["vai", "Vão"], ["nao", "Não vão"], ["esp", "Sem resposta"]];
   $("#chips-conv").innerHTML = chips.map(([k, t]) => `<button class="chip ${filtroConv === k ? "ativo" : ""}" data-f="${k}">${t} (${cont[k]})</button>`).join("");
   $$("#chips-conv .chip").forEach(b => b.addEventListener("click", () => { filtroConv = b.dataset.f; pintarConvidados(); }));
   const q = norm($("#busca-conv").value);
-  const vis = L.filter(l => (filtroConv === "todos" || (filtroConv === "fora" ? l.tipo === "fora" : status(l) === filtroConv)) && (!q || norm(nomeL(l)).includes(q)))
+  const vis = L.filter(l => (filtroConv === "todos" || status(l) === filtroConv) && (!q || norm(nomeL(l)).includes(q)))
     .sort((a, b) => nomeL(a).localeCompare(nomeL(b), "pt-BR"));
   const ST = { vai: "Vai", nao: "Não vai", esp: "Sem resposta" };
   $("#tb-conv").innerHTML = vis.map(l => {
     const st = status(l);
     const id = l.c ? l.c.id : l.r.id;
-    const obs = [l.c?.obs, l.r?.nomesAcomp ? "Acompanhantes: " + l.r.nomesAcomp : "", l.c?.tel ? "WhatsApp: " + l.c.tel : ""].filter(Boolean).join("\n");
+    const obs = [l.r?.nomesAcomp || "", l.c?.obs, l.c?.tel ? "WhatsApp: " + l.c.tel : ""].filter(Boolean).join("\n");
     return `<tr>
       <td><div class="nm">${esc(nomeL(l))}</div>${obs ? `<div class="ob">${esc(obs)}</div>` : ""}</td>
-      <td><span class="st ${st}">${ST[st]}</span>${l.tipo === "fora" ? `<div style="margin-top:6px"><span class="st fora">Fora da lista</span></div>` : ""}</td>
-      <td>${st === "vai" ? Number(l.r.acompanhantes) || 0 : "–"}</td>
-      <td>${l.c ? Number(l.c.previstos) || 1 : "–"}</td>
+      <td><span class="st ${st}">${ST[st]}</span></td>
       <td class="acs">${l.tipo === "fora"
-        ? `<button class="ic l" data-addfora="${id}" aria-label="Adicionar ${esc(nomeL(l))} à lista" title="Adicionar à lista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg></button>
+        ? `<button class="ic" data-addfora="${id}" aria-label="Editar ${esc(nomeL(l))}" title="Editar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>
            <button class="ic v" data-delr="${id}" aria-label="Apagar resposta de ${esc(nomeL(l))}" title="Apagar resposta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>`
         : `<button class="ic" data-edc="${id}" aria-label="Editar ${esc(nomeL(l))}" title="Editar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>`}
       </td></tr>`;
@@ -759,7 +782,7 @@ function pintarConvidados() {
   vz.classList.toggle("hide", vis.length > 0);
   vz.textContent = L.length ? "Ninguém encontrado com esse filtro." : "Nenhum convidado ainda. Toque em \"Adicionar convidado\".";
   $$("[data-edc]").forEach(b => b.addEventListener("click", () => abrirConv(b.dataset.edc)));
-  $$("[data-addfora]").forEach(b => b.addEventListener("click", () => addFora(b.dataset.addfora)));
+  $$("[data-addfora]").forEach(b => b.addEventListener("click", async () => { const id = await addFora(b.dataset.addfora); if (id) abrirConv(id); }));
   $$("[data-delr]").forEach(b => b.addEventListener("click", async () => {
     if (!confirm("Apagar esta resposta? Isso não pode ser desfeito.")) return;
     await deleteDoc(doc(db, "rsvps", b.dataset.delr)); aviso("Resposta apagada");
@@ -777,12 +800,9 @@ function abrirConv(id) {
   $("#cv-tel").value = l?.c.tel || "";
   $("#cv-obs").value = l?.c.obs || "";
   $("#cv-status").value = l?.r ? (l.r.vai ? "vai" : "nao") : "";
-  $("#cv-acomp").value = l?.r?.acompanhantes || 0;
-  $("#cv-acomp-box").classList.toggle("hide", $("#cv-status").value !== "vai");
   $("#cv-excluir").classList.toggle("hide", !id);
   abrir("#m-conv"); setTimeout(() => $("#cv-nome").focus(), 50);
 }
-$("#cv-status").addEventListener("change", () => $("#cv-acomp-box").classList.toggle("hide", $("#cv-status").value !== "vai"));
 $("#btn-add-conv").addEventListener("click", () => abrirConv(null));
 $("#form-conv").addEventListener("submit", async e => {
   e.preventDefault();
@@ -794,7 +814,7 @@ $("#form-conv").addEventListener("submit", async e => {
   const st = $("#cv-status").value;
   const l = linhas().find(x => x.c && x.c.id === id);
   if (st) {
-    const r = { nome: dados.nome, vai: st === "vai", acompanhantes: st === "vai" ? Math.max(0, parseInt($("#cv-acomp").value) || 0) : 0, convidadoId: id, origem: "painel" };
+    const r = { nome: dados.nome, vai: st === "vai", acompanhantes: 0, convidadoId: id, origem: "painel" };
     if (l?.r) {
       const mudou = l.r.vai !== r.vai || (Number(l.r.acompanhantes) || 0) !== r.acompanhantes || l.r.convidadoId !== id;
       if (mudou) await updateDoc(doc(db, "rsvps", l.r.id), r);
@@ -808,9 +828,12 @@ $("#cv-excluir").addEventListener("click", async () => {
 });
 async function addFora(rid) {
   const r = rsvps.find(x => x.id === rid); if (!r) return;
-  const ref = await addDoc(collection(db, "convidados"), { nome: r.nome, previstos: 1 + (Number(r.acompanhantes) || 0), tel: "", obs: "", criadoEm: serverTimestamp() });
-  await updateDoc(doc(db, "rsvps", rid), { convidadoId: ref.id });
-  aviso("Adicionado à lista");
+  const ref = doc(collection(db, "convidados"));
+  const bt = writeBatch(db);
+  bt.set(ref, { nome: r.nome, previstos: 1, tel: "", obs: "", criadoEm: serverTimestamp() });
+  bt.update(doc(db, "rsvps", rid), { convidadoId: ref.id });
+  bt.commit();
+  return ref.id;
 }
 
 function carregarScript(src) {
@@ -828,7 +851,8 @@ $("#btn-baixar").addEventListener("click", async () => {
     const ORD = { vai: 0, esp: 1, nao: 2 };
     L.sort((a, b) => ORD[status(a)] - ORD[status(b)] || nomeL(a).localeCompare(nomeL(b), "pt-BR"));
     const vao = L.filter(l => status(l) === "vai");
-    const acomp = vao.reduce((s, l) => s + (Number(l.r.acompanhantes) || 0), 0);
+    const legado = vao.reduce((s, l) => s + (Number(l.r.acompanhantes) || 0), 0);
+    const acRows = vao.filter(l => ehAcomp(l.r)).length, acomp = acRows + legado;
     const nao = L.filter(l => status(l) === "nao").length, esp = L.filter(l => status(l) === "esp").length;
     const W = pdf.internal.pageSize.getWidth();
     pdf.setFont("times", "italic"); pdf.setFontSize(12); pdf.setTextColor(123, 91, 166);
@@ -840,7 +864,7 @@ $("#btn-baixar").addEventListener("click", async () => {
     pdf.setFont("helvetica", "normal"); pdf.setFontSize(9); pdf.setTextColor(122, 90, 119);
     pdf.text(pdfTxt(`${cfg.diaSemana}, ${cfg.dataTexto}, ${cfg.horaTexto} - ${cfg.localNome}`), W / 2, 44, { align: "center" });
     pdf.text("Gerada em " + new Date().toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }), W / 2, 49, { align: "center" });
-    const cards = [["Confirmados", vao.length, [194, 92, 130]], ["Acompanhantes", acomp, [123, 91, 166]], ["Total de pessoas", vao.length + acomp, [74, 45, 71]], ["Não vão", nao, [201, 120, 92]], ["Sem resposta", esp, [138, 109, 31]]];
+    const cards = [["Confirmados", vao.length - acRows, [194, 92, 130]], ["Acompanhantes", acomp, [123, 91, 166]], ["Total de pessoas", vao.length + legado, [74, 45, 71]], ["Não vão", nao, [201, 120, 92]], ["Sem resposta", esp, [138, 109, 31]]];
     const cw = (W - 28 - 4 * 3) / 5;
     cards.forEach(([t, v, c], i) => {
       const x = 14 + i * (cw + 3);
@@ -852,15 +876,15 @@ $("#btn-baixar").addEventListener("click", async () => {
     const COR = { vai: [46, 125, 91], nao: [180, 67, 79], esp: [138, 109, 31] };
     const corpo = L.map((l, i) => {
       const st = status(l);
-      const obs = [l.r?.nomesAcomp ? "Acomp.: " + l.r.nomesAcomp : "", l.c?.obs || "", l.tipo === "fora" ? "Confirmou sem estar na lista" : ""].filter(Boolean).join("\n");
-      return [i + 1, pdfTxt(nomeL(l)), ST[st], st === "vai" ? (Number(l.r.acompanhantes) || 0) : "-", st === "vai" ? 1 + (Number(l.r.acompanhantes) || 0) : "-", pdfTxt(obs)];
+      const obs = [l.r?.nomesAcomp || "", l.c?.obs || ""].filter(Boolean).join("\n");
+      return [i + 1, pdfTxt(nomeL(l)), ST[st], pdfTxt(obs)];
     });
     pdf.autoTable({
-      startY: 78, head: [["#", "Nome", "Resposta", "Acomp.", "Pessoas", "Observações"]], body: corpo,
+      startY: 78, head: [["#", "Nome", "Resposta", "Observações"]], body: corpo,
       styles: { font: "helvetica", fontSize: 9.5, cellPadding: 2.6, textColor: [74, 45, 71], lineColor: [240, 220, 228], lineWidth: 0.2, valign: "middle" },
       headStyles: { fillColor: [194, 92, 130], textColor: 255, fontStyle: "bold" },
       alternateRowStyles: { fillColor: [255, 246, 248] },
-      columnStyles: { 0: { cellWidth: 9, halign: "center", textColor: [122, 90, 119] }, 1: { cellWidth: 52, fontStyle: "bold" }, 2: { cellWidth: 26 }, 3: { cellWidth: 16, halign: "center" }, 4: { cellWidth: 17, halign: "center" } },
+      columnStyles: { 0: { cellWidth: 10, halign: "center", textColor: [122, 90, 119] }, 1: { cellWidth: 70, fontStyle: "bold" }, 2: { cellWidth: 30 } },
       didParseCell: d => { if (d.section === "body" && d.column.index === 2) { const st = status(L[d.row.index]); d.cell.styles.textColor = COR[st]; d.cell.styles.fontStyle = "bold"; } },
       didDrawPage: () => { pdf.setFontSize(8); pdf.setTextColor(160, 140, 158); pdf.text("Página " + pdf.internal.getNumberOfPages(), W - 14, pdf.internal.pageSize.getHeight() - 8, { align: "right" }); },
       margin: { left: 14, right: 14 }
@@ -1139,7 +1163,63 @@ $("#btn-instalar").addEventListener("click", async () => {
     : "<li>Toque no menu <b>⋮</b> do navegador (canto de cima).</li><li>Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</li><li>Confirme. Pronto: o ícone da Alice aparece na tela do celular.</li>";
   abrir("#m-ios");
 });
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw-painel.js", { scope: "./painel" }).catch(() => {});
+let regSW = null;
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw-painel.js", { scope: "./painel" }).then(r => { regSW = r; }).catch(() => {});
+
+/* ---------------- notificações ---------------- */
+let vapidPub = null;
+const lerLS = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const gravaLS = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+const temNotif = "Notification" in window && "serviceWorker" in navigator;
+function b64ToBytes(b) { const p = "=".repeat((4 - b.length % 4) % 4); const r = atob((b + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from([...r].map(c => c.charCodeAt(0))); }
+async function mostrar(titulo, corpo, tag) {
+  if (!temNotif || Notification.permission !== "granted") return;
+  try { const r = regSW || await navigator.serviceWorker.getRegistration("./painel"); if (r) await r.showNotification(titulo, { body: corpo, icon: "icone-192.png", badge: "icone-192.png", tag, data: { url: "painel.html#convidados" } }); } catch {}
+}
+function avisarNovo(r) {
+  const txt = r.vai ? `🌸 ${r.nome} confirmou presença!` : `🍂 ${r.nome} não vai poder ir.`;
+  const extra = r.nomesAcomp ? " " + r.nomesAcomp.replace(/^Com: /, "Com: ") : "";
+  aviso(txt);
+  mostrar("Jardim da Alice", txt + extra, "rsvp-" + r.id);
+}
+function pintarNotif() {
+  const st = $("#notif-status"); if (!st) return;
+  let t, ok = false;
+  if (!temNotif) t = "Este navegador não aceita notificações.";
+  else if (ios && !standalone) t = "No iPhone, instale o painel na tela inicial primeiro e ative por lá.";
+  else if (Notification.permission === "denied") t = "Notificações bloqueadas neste aparelho. Libere nas configurações do celular.";
+  else if (Notification.permission === "granted") { ok = true; t = vapidPub ? (lerLS("alice-push") === vapidPub ? "✅ Ativas neste aparelho (mesmo com o app fechado)." : "Ativando…") : "✅ Ativas enquanto o painel estiver aberto. Avisos com o app fechado começam quando a configuração do GitHub terminar."; }
+  else t = "Desligadas neste aparelho.";
+  st.textContent = t;
+  $("#btn-notif").classList.toggle("hide", ok || !temNotif || Notification.permission === "denied");
+  $("#btn-notif-teste").classList.toggle("hide", !ok);
+  $("#box-notif").classList.toggle("hide", ok || !temNotif || Notification.permission === "denied" || (ios && !standalone));
+}
+async function inscrever(pedir) {
+  if (!temNotif) { aviso("Este celular não aceita notificações"); return; }
+  if (ios && !standalone) { $("#btn-instalar").click(); return; }
+  if (pedir) { const p = await Notification.requestPermission(); if (p !== "granted") { pintarNotif(); aviso("As notificações não foram liberadas"); return; } }
+  if (Notification.permission !== "granted") return;
+  try {
+    const reg = regSW || await navigator.serviceWorker.register("sw-painel.js", { scope: "./painel" });
+    regSW = reg;
+    if (vapidPub && reg.pushManager) {
+      let sub = await reg.pushManager.getSubscription();
+      if (sub && lerLS("alice-push") !== vapidPub) { await sub.unsubscribe(); sub = null; }
+      if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(vapidPub) });
+      const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(sub.endpoint));
+      const id = [...new Uint8Array(h)].slice(0, 12).map(b => b.toString(16).padStart(2, "0")).join("");
+      await setDoc(doc(db, "pushSubs", id), { sub: JSON.stringify(sub), aparelho: navigator.userAgent.slice(0, 150), criadoEm: serverTimestamp() });
+      gravaLS("alice-push", vapidPub);
+    }
+    if (pedir) aviso("Notificações ativadas 🌸");
+  } catch (e) { console.warn(e); if (pedir) aviso("Não consegui ativar as notificações neste aparelho"); }
+  pintarNotif();
+}
+$("#btn-notif").addEventListener("click", () => inscrever(true));
+$("#btn-notif2").addEventListener("click", () => inscrever(true));
+$("#btn-notif-teste").addEventListener("click", () => { mostrar("Jardim da Alice", "🌸 Teste: é assim que o aviso de confirmação aparece.", "teste"); aviso("Aviso de teste enviado"); });
+pintarNotif();
 
 document.addEventListener("keydown", e => { if (e.key === "Escape") $$(".modal-fundo:not(.hide)").forEach(m => { if (m.id !== "m-corte") m.classList.add("hide"); }); });
 </script>
