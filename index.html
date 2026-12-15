@@ -257,7 +257,6 @@ button{font-family:inherit}
         <div id="c-end3">Três Rios – RJ</div>
       </div>
     </div>
-    <a id="mapa" href="#" target="_blank" rel="noopener" style="display: flex; align-items: center; justify-content: center; height: 48px; border-radius: 24px; background: #EFE6FA; color: #7B5BA6; font-weight: 700; text-decoration: none">Ver no mapa</a>
   </section>
   </section>
 
@@ -523,8 +522,6 @@ async function aplicar() {
   txt("c-data", [c.diaSemana, fmtData(c.dataHora)].filter(Boolean).join(", "));
   txt("c-hora", c.horaTexto);
   txt("c-local", c.localNome); txt("c-end1", c.end1); txt("c-end2", c.end2); txt("c-end3", c.end3);
-  const end = [c.localNome, c.end1, c.end2, c.end3].filter(Boolean).join(", ");
-  $("mapa").href = /^https:\/\//i.test(c.mapaUrl || "") ? c.mapaUrl : "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(end);
   if (c.prazo) { const [a, m, d] = c.prazo.split("-"); txt("prazo", `${d}/${m}/${a}`); }
   $("prazo-txt").classList.toggle("oculto", !c.usarPrazo);
   $("mural").classList.toggle("oculto", c.muralAtivo === false);

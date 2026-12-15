@@ -374,7 +374,6 @@ td.acs{white-space:nowrap;text-align:right}
               <div class="campo"><label for="i-end2">Bairro</label><input type="text" id="i-end2" maxlength="60"></div>
               <div class="campo"><label for="i-end3">Cidade</label><input type="text" id="i-end3" maxlength="60"></div>
             </div>
-            <div class="campo"><label for="i-mapaUrl">Link do mapa (opcional)</label><input type="url" id="i-mapaUrl" placeholder="https://maps.google.com/..."><span class="ajuda">Se deixar vazio, o botão "Ver no mapa" procura o endereço sozinho.</span></div>
           </div>
           <div class="card">
             <h3>Textos</h3>
@@ -1111,7 +1110,7 @@ function cortar(img, formatoInicial) {
 }
 
 /* ---------------- informações ---------------- */
-const CAMPOS_INFO = ["dataHora", "diaSemana", "dataTexto", "horaTexto", "localNome", "end1", "end2", "end3", "mapaUrl", "idade", "frase1", "frase2", "frase3", "assinatura"];
+const CAMPOS_INFO = ["dataHora", "diaSemana", "dataTexto", "horaTexto", "localNome", "end1", "end2", "end3", "idade", "frase1", "frase2", "frase3", "assinatura"];
 let infoSuja = false;
 $("#form-info").addEventListener("input", () => infoSuja = true);
 function pintarConfig() {
@@ -1126,7 +1125,6 @@ function pintarConfig() {
 $("#form-info").addEventListener("submit", async e => {
   e.preventDefault();
   const d = {}; CAMPOS_INFO.forEach(k => d[k] = $("#i-" + k).value.trim());
-  if (d.mapaUrl && !/^https:\/\//i.test(d.mapaUrl)) { aviso("O link do mapa precisa começar com https://"); return; }
   $("#btn-salvar-info").disabled = true;
   await salvarCfg(d, "Informações salvas");
   infoSuja = false; $("#btn-salvar-info").disabled = false;
