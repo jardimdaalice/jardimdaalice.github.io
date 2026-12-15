@@ -1,17 +1,32 @@
 {
-  "id": "/jardim-da-alice/painel.html",
+  "id": "painel.html",
   "name": "Painel · Jardim Encantado da Alice",
   "short_name": "Painel Alice",
   "description": "Painel da festa da Alice: convidados, recados, fotos e informações.",
-  "start_url": "/jardim-da-alice/painel.html",
-  "scope": "/jardim-da-alice/",
+  "start_url": "painel.html",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#FFF6F8",
   "theme_color": "#C25C82",
   "lang": "pt-BR",
   "icons": [
-    { "src": "icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icone-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
