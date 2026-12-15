@@ -475,7 +475,7 @@ td.acs{white-space:nowrap;text-align:right}
           <p style="margin:0 0 12px;font-weight:800" id="notif-status"></p>
           <button class="btn" id="btn-notif">Ativar notificações</button>
           <button class="btn sec" id="btn-notif-teste" style="margin-left:6px">🔔 Testar notificação</button>
-          <p style="margin:12px 0 0;color:var(--txt2);font-size:13px;line-height:1.5">O teste manda um aviso na hora e, em até 5 minutos, outro pelo robô, que chega mesmo com o app fechado. Para conferir o segundo, feche o app depois de tocar.</p>
+          <p style="margin:12px 0 0;color:var(--txt2);font-size:13px;line-height:1.5">Mostra um exemplo de como o aviso aparece no celular quando alguém confirma presença.</p>
         </div>
         <div class="card">
           <h3>Mensagem de envio</h3>
@@ -1524,9 +1524,8 @@ $("#btn-notif-teste2").addEventListener("click", testarNotif);
 async function testarNotif() {
   if (!temNotif) { confirmar({ titulo: "Notificações indisponíveis", texto: "Este navegador não aceita notificações. No iPhone, instale o painel na tela inicial e teste por lá.", ok: "Entendi", perigo: false }); return; }
   if (Notification.permission !== "granted") { await inscrever(true); if (Notification.permission !== "granted") return; }
-  mostrar("Jardim da Alice", "🔔 Teste: é assim que o aviso de confirmação aparece.", "teste");
-  setDoc(doc(db, "config", "notifTeste"), { em: serverTimestamp() }).catch(() => {});
-  confirmar({ titulo: "Notificação de teste enviada 🔔", texto: "Uma chega agora. Em até 5 minutos chega outra pelo robô, que funciona mesmo com o app fechado: feche o app para conferir.", ok: "Entendi", perigo: false });
+  mostrar("Jardim da Alice", "🌸 Maria confirmou presença! Com: João, Ana (exemplo)", "teste");
+  confirmar({ titulo: "Exemplo enviado 🔔", texto: "Veja no topo do celular: é assim que o aviso vai aparecer quando alguém confirmar presença.", ok: "Entendi", perigo: false });
 }
 pintarNotif();
 
